@@ -1,0 +1,188 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Item pakaian anak perempuan, laki-laki, unisex, setelan, atau aksesoris pada katalog By Ibun Mecca.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80,
+          "description": "Nama produk pakaian anak."
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Perempuan", "Laki-Laki", "Unisex", "Setelan", "Aksesoris"],
+          "description": "Kategori koleksi produk."
+        },
+        "ageRange": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30,
+          "description": "Rekomendasi rentang usia anak, misalnya 2-4 Tahun."
+        },
+        "price": {
+          "type": "number",
+          "description": "Harga satuan dalam Rupiah (> 0 dan <= 100000000)."
+        },
+        "stock": {
+          "type": "number",
+          "description": "Jumlah stok tersedia (bilangan bulat >= 0 dan <= 100000)."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 600,
+          "description": "Deskripsi lengkap pakaian dan petunjuk perawatan."
+        },
+        "material": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 100,
+          "description": "Jenis bahan pakaian, misalnya Katun Combed 30s lembut."
+        },
+        "imageUrl": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200000,
+          "pattern": "^(|https://.+|/src/assets/.+|data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+)$",
+          "description": "URL gambar aman HTTPS, jalur aset studio lokal, atau foto terkompresi JPG/PNG/WebP."
+        },
+        "sizes": {
+          "type": "array",
+          "description": "Daftar pilihan ukuran anak (1-10 elemen string)."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Daftar pilihan warna produk (1-10 elemen string)."
+        },
+        "isFeatured": {
+          "type": "boolean",
+          "description": "Menandai produk pilihan utama di etalase."
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin pembuat produk (immutable)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin terakhir yang memperbarui produk."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat produk dibuat (immutable)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat produk terakhir diperbarui."
+        }
+      },
+      "required": [
+        "name",
+        "category",
+        "ageRange",
+        "price",
+        "stock",
+        "description",
+        "material",
+        "imageUrl",
+        "sizes",
+        "colors",
+        "isFeatured",
+        "createdBy",
+        "updatedBy",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Konfigurasi publik toko By Ibun Mecca untuk tampilan nama toko dan tujuan checkout WhatsApp.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60,
+          "description": "Nama brand toko."
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]{8,20}$",
+          "description": "Nomor WhatsApp toko format internasional tanpa tanda plus atau spasi."
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Slogan singkat toko."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin terakhir yang memperbarui pengaturan."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat pengaturan diperbarui."
+        }
+      },
+      "required": ["storeName", "whatsappNumber", "tagline", "updatedBy", "updatedAt"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Daftar UID admin tambahan yang memiliki akses mengelola produk dan pengaturan toko.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 120,
+          "description": "Email terverifikasi admin."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["admin"],
+          "description": "Peran akses admin."
+        },
+        "addedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "description": "UID admin yang menambahkan."
+        },
+        "addedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp server saat admin ditambahkan."
+        }
+      },
+      "required": ["email", "role", "addedBy", "addedAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "Product" },
+      "description": "Katalog publik produk baju anak By Ibun Mecca. Baca publik, tulis khusus admin."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "StoreSettings" },
+      "description": "Pengaturan publik toko (khusus dokumen store). Baca publik, tulis khusus admin."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "AdminUser" },
+      "description": "Daftar UID admin tambahan. Baca terbatas untuk pemilik atau admin, tulis khusus admin."
+    }
+  }
+}

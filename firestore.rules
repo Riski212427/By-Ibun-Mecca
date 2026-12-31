@@ -1,0 +1,190 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Reusable Primitives
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwnerEmail() {
+      return isVerifiedEmail() && request.auth.token.email == 'riskiromdoni24@gmail.com';
+    }
+
+    function isAdmin() {
+      return isOwnerEmail()
+        || (isVerifiedEmail() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+    }
+
+    // Validation Blueprint: Product (synced verbatim with firebase-blueprint.json)
+    function isValidStringList(items, minItems, maxItems, maxItemLen) {
+      return items is list
+        && items.size() >= minItems
+        && items.size() <= maxItems
+        && items[0] is string
+        && items[0].size() >= 1
+        && items[0].size() <= maxItemLen;
+    }
+
+    function isValidProduct(data) {
+      return data.name is string && data.name.size() >= 2 && data.name.size() <= 80
+        && data.category is string
+        && data.category in ['Perempuan', 'Laki-Laki', 'Unisex', 'Setelan', 'Aksesoris']
+        && data.ageRange is string && data.ageRange.size() >= 1 && data.ageRange.size() <= 30
+        && data.price is number && data.price > 0 && data.price <= 100000000
+        && data.stock is int && data.stock >= 0 && data.stock <= 100000
+        && data.description is string && data.description.size() <= 600
+        && data.material is string && data.material.size() <= 100
+        && data.imageUrl is string && data.imageUrl.size() <= 200000
+        && (
+          data.imageUrl == ''
+          || (data.imageUrl.size() <= 500 && (data.imageUrl.matches('^https://.+$') || data.imageUrl.matches('^/src/assets/.+$')))
+          || data.imageUrl.matches('^data:image/(jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$')
+        )
+        && isValidStringList(data.sizes, 1, 10, 20)
+        && isValidStringList(data.colors, 1, 10, 30)
+        && data.isFeatured is bool
+        && data.createdBy is string && data.createdBy.size() >= 1 && data.createdBy.size() <= 128
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: StoreSettings (synced verbatim with firebase-blueprint.json)
+    function isValidStoreSettings(data) {
+      return data.storeName is string && data.storeName.size() >= 2 && data.storeName.size() <= 60
+        && data.whatsappNumber is string
+        && data.whatsappNumber.size() >= 8
+        && data.whatsappNumber.size() <= 20
+        && data.whatsappNumber.matches('^[0-9]{8,20}$')
+        && data.tagline is string && data.tagline.size() <= 120
+        && data.updatedBy is string && data.updatedBy.size() >= 1 && data.updatedBy.size() <= 128
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: AdminUser
+    function isValidAdminUser(data) {
+      return data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && data.role is string && data.role == 'admin'
+        && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128
+        && data.addedAt is timestamp;
+    }
+
+    // Collection: /products/{productId}
+    // Public storefront catalog (no PII); mutations strictly restricted to verified admins.
+    match /products/{productId} {
+      allow get: if isValidId(productId);
+      allow list: if resource.data.price > 0 && request.query.limit <= 60;
+
+      allow create: if isSignedIn()
+        && isValidId(productId)
+        && incoming().keys().hasAll([
+          'name', 'category', 'ageRange', 'price', 'stock', 'description',
+          'material', 'imageUrl', 'sizes', 'colors', 'isFeatured',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'name', 'category', 'ageRange', 'price', 'stock', 'description',
+          'material', 'imageUrl', 'sizes', 'colors', 'isFeatured',
+          'createdBy', 'updatedBy', 'createdAt', 'updatedAt'
+        ])
+        && isValidProduct(incoming())
+        && incoming().createdBy == request.auth.uid
+        && incoming().updatedBy == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdBy == existing().createdBy
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'category', 'ageRange', 'price', 'stock', 'description',
+          'material', 'imageUrl', 'sizes', 'colors', 'isFeatured',
+          'updatedBy', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if isSignedIn()
+        && isValidId(productId)
+        && isAdmin();
+    }
+
+    // Collection: /settings/{settingId}
+    // Public merchant metadata (store name & WhatsApp number) for checkout; admin-only writes.
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'store';
+      allow list: if false;
+
+      allow create: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'store'
+        && incoming().keys().hasAll(['storeName', 'whatsappNumber', 'tagline', 'updatedBy', 'updatedAt'])
+        && incoming().keys().hasOnly(['storeName', 'whatsappNumber', 'tagline', 'updatedBy', 'updatedAt'])
+        && isValidStoreSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && isAdmin();
+
+      allow update: if isSignedIn()
+        && isValidId(settingId)
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedBy == request.auth.uid
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'storeName', 'whatsappNumber', 'tagline', 'updatedBy', 'updatedAt'
+        ])
+        && isAdmin();
+
+      allow delete: if false;
+    }
+
+    // Collection: /admins/{adminId}
+    // Role registry restricted strictly to owner/admins (no self-assignment).
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+
+      allow create: if isSignedIn()
+        && isValidId(adminId)
+        && incoming().keys().hasAll(['email', 'role', 'addedBy', 'addedAt'])
+        && incoming().keys().hasOnly(['email', 'role', 'addedBy', 'addedAt'])
+        && isValidAdminUser(incoming())
+        && incoming().addedBy == request.auth.uid
+        && incoming().addedAt == request.time
+        && isOwnerEmail();
+
+      allow update: if false;
+
+      allow delete: if isSignedIn()
+        && isValidId(adminId)
+        && isOwnerEmail();
+    }
+  }
+}

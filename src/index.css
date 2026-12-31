@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: #fffdf9;
+  --color-surface: #fbf6ee;
+  --color-surface-soft: #f4ece0;
+  --color-border-warm: #ece2d3;
+  --color-ink: #2e2622;
+  --color-muted: #756860;
+  --color-primary: #e06b66;
+  --color-primary-hover: #ce5b56;
+  --color-primary-soft: #fbeae9;
+  --color-sky-soft: #ebf3fa;
+  --color-sky-accent: #5b9bd5;
+  --color-butter-soft: #fdf5df;
+  --color-butter-accent: #c99220;
+  --color-sage-soft: #edf5ef;
+  --color-sage-accent: #4c7f5a;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-background);
+    color: var(--color-ink);
+    overflow-x: hidden;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    &:focus-visible {
+      outline: 2px solid var(--color-primary);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.storybook-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background-color: #fffdf9;
+  background-image:
+    radial-gradient(ellipse at center, rgba(255, 253, 249, 0.36) 0%, rgba(255, 253, 249, 0.08) 65%, rgba(255, 253, 249, 0) 100%),
+    url("/src/assets/images/storybook_sketchbook_bg_1798684877668.jpg");
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.sketch-paper {
+  background-color: rgba(255, 253, 249, 0.88);
+  backdrop-filter: blur(4px);
+  border: 1.5px solid rgba(226, 211, 190, 0.9);
+  box-shadow: 0 12px 32px -12px rgba(68, 52, 42, 0.12);
+}
+
+.sketch-card {
+  background-color: rgba(255, 253, 249, 0.92);
+  backdrop-filter: blur(3px);
+  border: 1.5px solid rgba(226, 211, 190, 0.9);
+  box-shadow: 0 8px 24px -10px rgba(68, 52, 42, 0.1);
+}
+
+.sketch-card:hover {
+  box-shadow: 0 16px 32px -12px rgba(68, 52, 42, 0.16);
+}
+
+@keyframes softFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes drawerSlideIn {
+  from {
+    opacity: 0.6;
+    transform: translateX(100%);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-soft-fade {
+  animation: softFadeUp 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-drawer-in {
+  animation: drawerSlideIn 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-modal-in {
+  animation: modalScaleIn 0.18s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-soft-fade,
+  .animate-drawer-in,
+  .animate-modal-in {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}

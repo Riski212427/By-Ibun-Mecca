@@ -1,0 +1,6 @@
+{
+  "name": "By Ibun Mecca",
+  "description": "Toko baju anak perempuan dan laki-laki bernuansa lucu dengan katalog filter, modal varian, keranjang belanja, checkout WhatsApp, dan panel admin cloud.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
