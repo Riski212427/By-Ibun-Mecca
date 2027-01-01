@@ -14,9 +14,6 @@ export function HeroSection({ tagline, onExploreCatalog }: HeroSectionProps) {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
         {/* Left column: editorial copy & single focal CTA */}
         <div className="lg:col-span-5 flex flex-col justify-center animate-soft-fade">
-          <p className="text-sm font-medium text-primary mb-3">
-            Fashion anak usia 1–10 tahun
-          </p>
           <h1
             className="font-display font-bold text-ink leading-[1.08] tracking-tight mb-5"
             style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)', textWrap: 'balance' }}
