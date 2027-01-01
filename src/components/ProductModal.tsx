@@ -100,12 +100,12 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
               </p>
 
               <p className="text-sm text-muted leading-relaxed mb-4">
-                {product.description || 'Pakaian anak nyaman dan lembut untuk aktivitas harian si kecil.'}
+                {product.description || 'Koleksi baju anak import & thrift pilihan yang bersih dan siap pakai.'}
               </p>
 
               {product.material && (
                 <p className="text-xs text-muted pb-5 mb-5 border-b border-border-warm">
-                  <span className="font-semibold text-ink">Bahan:</span> {product.material}
+                  <span className="font-semibold text-ink">Bahan & Kondisi:</span> {product.material}
                 </p>
               )}
 

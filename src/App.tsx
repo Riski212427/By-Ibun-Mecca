@@ -424,10 +424,10 @@ export default function App() {
                 <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sketch-paper rounded-[26px] px-6 py-5">
                   <div>
                     <h2 className="font-display text-3xl font-bold text-ink tracking-tight">
-                      Koleksi Pilihan Si Kecil
+                      Kurasi Import & Thrift Si Kecil
                     </h2>
                     <p className="text-sm text-muted mt-1">
-                      Klik produk untuk melihat detail bahan dan memilih ukuran atau warna.
+                      Setiap model terbatas — klik produk untuk cek kondisi, bahan, ukuran, atau warna.
                     </p>
                   </div>
                   <p className="text-xs text-muted tabular-nums">
@@ -587,11 +587,11 @@ export default function App() {
                 <div className="sketch-paper rounded-[32px] p-8 md:p-12">
                   <div className="max-w-xl mb-8">
                     <h2 className="font-display text-2xl md:text-3xl font-bold text-ink mb-2">
-                      Dibuat untuk kenyamanan kulit sensitif si kecil
+                      Disortir satu per satu, bersih & siap pakai
                     </h2>
                     <p className="text-sm text-muted leading-relaxed">
-                      Setiap koleksi {storeSettings.storeName} dipilih langsung agar anak tetap bebas
-                      bermain tanpa gerah dan gatal.
+                      Setiap koleksi {storeSettings.storeName} dipilih langsung dari barang import
+                      luar negeri dan thrift terawat agar tetap nyaman serta stylish dipakai si kecil.
                     </p>
                   </div>
 
@@ -601,11 +601,11 @@ export default function App() {
                         <Heart className="w-5 h-5" strokeWidth={1.8} />
                       </div>
                       <h3 className="font-display text-base font-bold text-ink mb-1">
-                        Bahan Lembut & Adem
+                        Import & Thrift Pilihan
                       </h3>
                       <p className="text-sm text-muted leading-relaxed">
-                        Dominasi katun combed, katun Jepang, dan linen ringan yang cepat menyerap
-                        keringat sepanjang hari.
+                        Model unik dari luar negeri dan preloved pilihan dengan kondisi terawat
+                        dan stok terbatas tiap itemnya.
                       </p>
                     </div>
 
@@ -614,11 +614,11 @@ export default function App() {
                         <Sparkles className="w-5 h-5" strokeWidth={1.8} />
                       </div>
                       <h3 className="font-display text-base font-bold text-ink mb-1">
-                        Jahitan Rapi & Aman
+                        Dicek Detail & Higienis
                       </h3>
                       <p className="text-sm text-muted leading-relaxed">
-                        Kancing kayu kuat, karet pinggang elastis lembut, dan potongan longgar yang
-                        mudah dipakai anak.
+                        Setiap pakaian diperiksa kondisinya secara jujur, dicuci bersih, dan
+                        dikemas rapi sebelum dikirim.
                       </p>
                     </div>
 
@@ -627,11 +627,11 @@ export default function App() {
                         <MessageCircle className="w-5 h-5" strokeWidth={1.8} />
                       </div>
                       <h3 className="font-display text-base font-bold text-ink mb-1">
-                        Pesan Mudah via WhatsApp
+                        Tanya Detail via WhatsApp
                       </h3>
                       <p className="text-sm text-muted leading-relaxed">
-                        Konsultasi ukuran dan cek ongkos kirim langsung bersama admin sebelum
-                        pembayaran dikonfirmasi.
+                        Bisa minta foto detail, cek kondisi, ukuran, serta ongkos kirim langsung
+                        bersama admin sebelum pembayaran.
                       </p>
                     </div>
                   </div>
@@ -642,9 +642,9 @@ export default function App() {
                       Pengiriman ke seluruh Indonesia
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>Tukar ukuran jika masih berlabel</span>
+                    <span>Stok terbatas, siapa cepat dia dapat</span>
                     <span aria-hidden="true">·</span>
-                    <span>Dikemas rapi siap dijadikan kado</span>
+                    <span>Dikemas rapi & higienis</span>
                   </div>
                 </div>
               </section>

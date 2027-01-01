@@ -64,11 +64,11 @@ export function HeroSection({
               className="font-display font-bold text-ink leading-[1.08] tracking-tight mb-5"
               style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)', textWrap: 'balance' }}
             >
-              Baju lucu & nyaman untuk si kecil setiap hari
+              Baju anak import & thrift unik untuk si kecil
             </h1>
             <p className="text-[15px] md:text-base text-muted leading-relaxed max-w-[44ch] mb-8">
-              {tagline} Pilihan gaun manis untuk anak perempuan dan setelan santai
-              untuk anak laki-laki dari bahan katun lembut yang sejuk dipakai bermain.
+              {tagline} Pilihan model luar negeri dan preloved terawat yang sudah
+              disortir bersih satu per satu — stok terbatas, siapa cepat dia dapat.
             </p>
 
             <div className="flex flex-wrap items-center gap-4 mb-8">
@@ -97,9 +97,9 @@ export function HeroSection({
             </div>
 
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted pt-5 border-t border-border-warm">
-              <span>Katun & linen lembut</span>
+              <span>Import & thrift pilihan</span>
               <span aria-hidden="true">·</span>
-              <span>Pesan langsung via WhatsApp</span>
+              <span>Bersih & siap pakai</span>
               <span aria-hidden="true">·</span>
               <span>Siap kirim seluruh Indonesia</span>
             </div>

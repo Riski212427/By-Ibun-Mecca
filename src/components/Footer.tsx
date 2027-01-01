@@ -1,4 +1,5 @@
 import { MessageCircle } from 'lucide-react';
+import { DEFAULT_STORE_SETTINGS } from '../data/sampleProducts';
 import { ProductCategory, StoreSettings } from '../types';
 import { normalizeWhatsappNumber } from '../lib/validation';
 
@@ -7,9 +8,16 @@ interface FooterProps {
   onNavigateStore: (category?: ProductCategory | 'Semua') => void;
 }
 
+const LEGACY_DEFAULT_TAGLINE = 'Baju katun lembut dan manis untuk hari ceria si kecil.';
+
 export function Footer({ store, onNavigateStore }: FooterProps) {
   const waDigits = normalizeWhatsappNumber(store.whatsappNumber) || '6281234567890';
   const waLink = `https://wa.me/${waDigits}`;
+  const trimmedTagline = store.tagline.trim();
+  const displayTagline =
+    !trimmedTagline || trimmedTagline === LEGACY_DEFAULT_TAGLINE
+      ? DEFAULT_STORE_SETTINGS.tagline
+      : trimmedTagline;
 
   return (
     <footer className="border-t border-border-warm/80 bg-background/84 backdrop-blur-md mt-16">
@@ -17,7 +25,7 @@ export function Footer({ store, onNavigateStore }: FooterProps) {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
           <div>
             <p className="font-display text-lg font-bold text-ink mb-2">{store.storeName}</p>
-            <p className="text-sm text-muted leading-relaxed max-w-xs">{store.tagline}</p>
+            <p className="text-sm text-muted leading-relaxed max-w-xs">{displayTagline}</p>
           </div>
 
           <div className="flex flex-col gap-2 text-sm text-muted">

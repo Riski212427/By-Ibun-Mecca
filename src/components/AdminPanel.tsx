@@ -1057,7 +1057,7 @@ export function AdminPanel({
                   maxLength={VALIDATION_LIMITS.productNameMax}
                   value={form.name}
                   onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
-                  placeholder="Contoh: Gaun Katun Bunga Peach"
+                  placeholder="Contoh: Dress Import Korea Bunga Peach"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border-warm text-sm text-ink"
                 />
               </div>
@@ -1128,7 +1128,7 @@ export function AdminPanel({
                   required
                   value={stockText}
                   onChange={(e) => setStockText(e.target.value)}
-                  placeholder="Contoh: 10"
+                  placeholder="Contoh: 1"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border-warm text-sm text-ink placeholder:text-muted/60 tabular-nums"
                 />
               </div>
@@ -1165,7 +1165,7 @@ export function AdminPanel({
 
               <div className="sm:col-span-2">
                 <label htmlFor="prod-material" className="block text-xs font-semibold text-ink mb-1">
-                  Bahan Pakaian
+                  Bahan & Kondisi
                 </label>
                 <input
                   id="prod-material"
@@ -1173,7 +1173,7 @@ export function AdminPanel({
                   maxLength={VALIDATION_LIMITS.materialMax}
                   value={form.material}
                   onChange={(e) => setForm((f) => ({ ...f, material: e.target.value }))}
-                  placeholder="Contoh: Katun combed 30s lembut & adem"
+                  placeholder="Contoh: Katun import · Like new 9/10"
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border-warm text-sm text-ink placeholder:text-muted/60"
                 />
               </div>
@@ -1188,7 +1188,7 @@ export function AdminPanel({
                   maxLength={VALIDATION_LIMITS.descriptionMax}
                   value={form.description}
                   onChange={(e) => setForm((f) => ({ ...f, description: e.target.value }))}
-                  placeholder="Ceritakan keunggulan potongan, motif lucu, dan saran perawatan."
+                  placeholder="Tulis brand/asal import, detail kondisi (like new atau minus ringan), serta ukuran aktual bila perlu."
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border-warm text-sm text-ink resize-none"
                 />
               </div>
