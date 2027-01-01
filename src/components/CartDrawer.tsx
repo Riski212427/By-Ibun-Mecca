@@ -123,11 +123,11 @@ export function CartDrawer({
       aria-label="Keranjang belanja"
     >
       <aside
-        className="w-full max-w-md h-full bg-background border-l border-border-warm shadow-2xl flex flex-col animate-drawer-in"
+        className="w-full max-w-md h-[100dvh] bg-background border-l border-border-warm shadow-2xl flex flex-col animate-drawer-in"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-border-warm flex items-center justify-between gap-4 shrink-0">
+        <div className="px-4 sm:px-6 py-4 border-b border-border-warm flex items-center justify-between gap-4 shrink-0">
           <div>
             <h2 className="font-display text-xl font-bold text-ink">
               {orderSummary ? 'Pesanan Siap Dikirim' : 'Keranjang Belanja'}
@@ -149,7 +149,7 @@ export function CartDrawer({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-5">
           {orderSummary ? (
             <div className="flex flex-col gap-5">
               <div className="bg-sage-soft border border-sage-accent/20 rounded-2xl p-5 text-center">
@@ -224,8 +224,8 @@ export function CartDrawer({
               {/* Item list */}
               <ul className="divide-y divide-border-warm">
                 {items.map((item) => (
-                  <li key={item.key} className="py-4 first:pt-0 flex gap-3.5">
-                    <div className="w-20 h-20 rounded-2xl overflow-hidden bg-surface shrink-0">
+                  <li key={item.key} className="py-4 first:pt-0 flex gap-3">
+                    <div className="w-[72px] h-[72px] sm:w-20 sm:h-20 rounded-2xl overflow-hidden bg-surface shrink-0">
                       <ProductImage src={item.imageUrl} alt={item.name} />
                     </div>
                     <div className="flex-1 min-w-0">
@@ -253,10 +253,10 @@ export function CartDrawer({
                           <button
                             type="button"
                             onClick={() => onUpdateQuantity(item.key, -1)}
-                            className="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-white transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:bg-white transition-colors cursor-pointer"
                             aria-label="Kurangi jumlah"
                           >
-                            <Minus className="w-3 h-3" />
+                            <Minus className="w-3.5 h-3.5" />
                           </button>
                           <span className="w-7 text-center text-xs font-semibold tabular-nums">
                             {item.quantity}
@@ -265,10 +265,10 @@ export function CartDrawer({
                             type="button"
                             onClick={() => onUpdateQuantity(item.key, 1)}
                             disabled={item.quantity >= item.maxStock}
-                            className="w-7 h-7 rounded-full flex items-center justify-center text-ink hover:bg-white disabled:opacity-40 transition-colors cursor-pointer"
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-ink hover:bg-white disabled:opacity-40 transition-colors cursor-pointer"
                             aria-label="Tambah jumlah"
                           >
-                            <Plus className="w-3 h-3" />
+                            <Plus className="w-3.5 h-3.5" />
                           </button>
                         </div>
                       </div>
@@ -356,7 +356,7 @@ export function CartDrawer({
 
         {/* Sticky Footer Total */}
         {!orderSummary && items.length > 0 && (
-          <div className="px-6 py-4 border-t border-border-warm bg-background shrink-0 flex flex-col gap-3">
+          <div className="px-4 sm:px-6 py-4 border-t border-border-warm bg-background shrink-0 flex flex-col gap-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-muted">Subtotal ({totalCount} item)</span>
               <span className="text-lg font-bold text-ink tabular-nums">

@@ -44,20 +44,20 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink/45 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-ink/45 backdrop-blur-[2px]"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
       aria-labelledby="product-modal-title"
     >
       <div
-        className="relative w-full max-w-4xl max-h-[92vh] overflow-y-auto bg-background rounded-[28px] border border-border-warm shadow-2xl animate-modal-in"
+        className="relative w-full max-w-4xl max-h-[90dvh] overflow-y-auto bg-background rounded-t-[28px] sm:rounded-[28px] border border-border-warm shadow-2xl animate-modal-in"
         onClick={(e) => e.stopPropagation()}
       >
         <button
           type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-background/90 border border-border-warm text-ink flex items-center justify-center hover:bg-surface transition-colors cursor-pointer"
+          className="sticky sm:absolute top-3 right-3 sm:top-4 sm:right-4 float-right sm:float-none -mb-10 sm:mb-0 z-10 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-background/95 shadow-sm border border-border-warm text-ink flex items-center justify-center hover:bg-surface transition-colors cursor-pointer mr-3 sm:mr-0"
           aria-label="Tutup detail produk"
         >
           <X className="w-5 h-5" />
@@ -76,7 +76,7 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
           </div>
 
           {/* Right: Contiguous Purchase Module */}
-          <div className="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between gap-6">
+          <div className="md:col-span-6 p-5 sm:p-8 flex flex-col justify-between gap-5 sm:gap-6">
             <div>
               <div className="flex flex-wrap items-center gap-2 text-xs text-muted mb-2">
                 <span>{product.category}</span>

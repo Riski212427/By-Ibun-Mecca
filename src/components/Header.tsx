@@ -28,7 +28,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-background/82 backdrop-blur-md border-b border-border-warm/80">
-      <div className="w-full px-3 sm:px-5 md:px-6 h-14 md:h-16 flex items-center justify-between gap-3 md:gap-8">
+      <div className="w-full px-3 sm:px-5 md:px-6 h-14 md:h-16 flex items-center justify-between gap-2 md:gap-8">
         {/* Zone 1: By Ibun Mecca transparent PNG logo tucked in the top-left corner */}
         <button
           type="button"
@@ -39,7 +39,7 @@ export function Header({
           <img
             src="/assets/aistudio/logo_by_ibun_mecca.png"
             alt={storeName}
-            className="h-8 sm:h-9 md:h-[40px] w-auto object-contain select-none"
+            className="h-7 sm:h-9 md:h-[40px] w-auto object-contain select-none"
           />
         </button>
 
@@ -76,17 +76,17 @@ export function Header({
         </nav>
 
         {/* Zone 3: Primary Cart action & Admin icon on the right */}
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             type="button"
             onClick={onOpenCart}
-            className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px]"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[38px] sm:min-h-[40px]"
             aria-label={`Buka keranjang belanja, ${cartCount} barang`}
           >
             <ShoppingBag className="w-4 h-4 shrink-0" strokeWidth={2} />
             <span className="hidden sm:inline">Keranjang</span>
             {cartCount > 0 && (
-              <span className="tabular-nums bg-white/25 px-1.5 py-0.5 rounded-full text-xs leading-none">
+              <span className="tabular-nums bg-white/25 px-1.5 py-0.5 rounded-full text-[11px] sm:text-xs leading-none">
                 {cartCount}
               </span>
             )}
@@ -97,19 +97,19 @@ export function Header({
             onClick={() => handleLink(onOpenAdmin)}
             title="Panel Admin"
             aria-label="Panel Admin"
-            className={`inline-flex items-center justify-center w-10 h-10 rounded-full border transition-colors shrink-0 cursor-pointer ${
+            className={`inline-flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full border transition-colors shrink-0 cursor-pointer ${
               activeView === 'admin'
                 ? 'bg-primary-soft border-primary text-primary'
                 : 'bg-surface/80 border-border-warm text-ink hover:bg-surface-soft hover:text-primary'
             }`}
           >
-            <UserCog className="w-[18px] h-[18px]" strokeWidth={1.9} />
+            <UserCog className="w-[17px] h-[17px] sm:w-[18px] sm:h-[18px]" strokeWidth={1.9} />
           </button>
 
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full text-ink hover:bg-surface-soft transition-colors shrink-0 cursor-pointer"
+            className="md:hidden inline-flex items-center justify-center w-9 h-9 rounded-full text-ink hover:bg-surface-soft transition-colors shrink-0 cursor-pointer"
             aria-label={mobileMenuOpen ? 'Tutup menu' : 'Buka menu'}
             aria-expanded={mobileMenuOpen}
           >
@@ -120,7 +120,7 @@ export function Header({
 
       {/* Mobile Dropdown Navigation */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-t border-border-warm bg-background px-5 py-3">
+        <div className="md:hidden border-t border-border-warm bg-background/95 backdrop-blur-md shadow-lg px-4 py-2.5">
           <nav className="flex flex-col gap-1 text-sm font-medium">
             <button
               type="button"

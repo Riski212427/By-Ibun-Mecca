@@ -10,8 +10,10 @@ import {
 } from 'firebase/auth';
 import {
   CheckCircle2,
+  Clock,
   Heart,
   MessageCircle,
+  PackageCheck,
   Search,
   Sparkles,
   Truck,
@@ -419,14 +421,14 @@ export default function App() {
               <section
                 ref={catalogRef}
                 id="katalog"
-                className="max-w-6xl mx-auto px-5 md:px-8 pt-10 pb-12 scroll-mt-20"
+                className="max-w-6xl mx-auto px-4 md:px-8 pt-6 sm:pt-10 pb-10 sm:pb-12 scroll-mt-20"
               >
-                <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6 sketch-paper rounded-[26px] px-6 py-5">
+                <div className="flex flex-col md:flex-row md:items-end justify-between gap-2.5 md:gap-4 mb-5 sm:mb-6 sketch-paper rounded-[22px] sm:rounded-[26px] px-4 py-4 sm:px-6 sm:py-5">
                   <div>
-                    <h2 className="font-display text-3xl font-bold text-ink tracking-tight">
+                    <h2 className="font-display text-2xl sm:text-3xl font-bold text-ink tracking-tight">
                       Kurasi Import & Thrift Si Kecil
                     </h2>
-                    <p className="text-sm text-muted mt-1">
+                    <p className="text-xs sm:text-sm text-muted mt-1 leading-relaxed">
                       Setiap model terbatas — klik produk untuk cek kondisi, bahan, ukuran, atau warna.
                     </p>
                   </div>
@@ -442,11 +444,11 @@ export default function App() {
                 )}
 
                 {/* Filter & Search Toolbar */}
-                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-8">
+                <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 mb-6 sm:mb-8">
                   <div
                     role="tablist"
                     aria-label="Filter kategori produk"
-                    className="flex items-center gap-1 p-1.5 rounded-2xl bg-background/88 backdrop-blur-sm border border-border-warm overflow-x-auto max-w-full shadow-sm"
+                    className="flex items-center gap-1 p-1 sm:p-1.5 rounded-2xl bg-background/88 backdrop-blur-sm border border-border-warm overflow-x-auto max-w-full shadow-sm"
                   >
                     {(['Semua', ...PRODUCT_CATEGORIES] as const).map((cat) => {
                       const active = categoryFilter === cat;
@@ -457,7 +459,7 @@ export default function App() {
                           role="tab"
                           aria-selected={active}
                           onClick={() => setCategoryFilter(cat)}
-                          className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] ${
+                          className={`px-3 sm:px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[36px] ${
                             active
                               ? 'bg-background text-ink shadow-sm'
                               : 'text-muted hover:text-ink'
@@ -469,7 +471,7 @@ export default function App() {
                     })}
                   </div>
 
-                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                     <div className="relative flex-1 sm:w-64">
                       <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
                       <input
@@ -478,7 +480,7 @@ export default function App() {
                         onChange={(e) => setSearchQuery(e.target.value)}
                         placeholder="Cari gaun, piyama, setelan..."
                         aria-label="Cari produk"
-                        className="w-full pl-10 pr-4 py-2.5 rounded-full bg-surface border border-border-warm text-sm text-ink placeholder:text-muted/70"
+                        className="w-full min-h-[42px] pl-10 pr-4 py-2.5 rounded-full bg-surface border border-border-warm text-sm text-ink placeholder:text-muted/70"
                       />
                     </div>
 
@@ -486,7 +488,7 @@ export default function App() {
                       value={sortBy}
                       onChange={(e) => setSortBy(e.target.value as SortOption)}
                       aria-label="Urutkan produk"
-                      className="px-4 py-2.5 rounded-full bg-surface border border-border-warm text-sm text-ink font-medium cursor-pointer"
+                      className="w-full sm:w-auto min-h-[42px] px-4 py-2.5 rounded-full bg-surface border border-border-warm text-sm text-ink font-medium cursor-pointer"
                     >
                       <option value="newest">Terbaru</option>
                       <option value="price-asc">Harga Terendah</option>
@@ -497,13 +499,13 @@ export default function App() {
 
                 {/* Product Grid */}
                 {loadingCatalog ? (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-7">
                     {[1, 2, 3, 4, 5, 6].map((idx) => (
                       <div key={idx} className="animate-pulse">
-                        <div className="aspect-[4/3] rounded-[24px] bg-surface mb-4" />
-                        <div className="h-3 w-28 bg-surface rounded mb-2" />
-                        <div className="h-5 w-48 bg-surface rounded mb-2" />
-                        <div className="h-4 w-24 bg-surface rounded" />
+                        <div className="aspect-square sm:aspect-[4/3] rounded-[16px] sm:rounded-[24px] bg-surface mb-3 sm:mb-4" />
+                        <div className="h-3 w-20 sm:w-28 bg-surface rounded mb-2" />
+                        <div className="h-4 sm:h-5 w-full sm:w-48 bg-surface rounded mb-2" />
+                        <div className="h-4 w-20 sm:w-24 bg-surface rounded" />
                       </div>
                     ))}
                   </div>
@@ -537,14 +539,14 @@ export default function App() {
                     </button>
                   </div>
                 ) : (
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+                  <div className="grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-5 lg:gap-7">
                     {filteredProducts.map((product) => (
                       <article
                         key={product.id}
-                        className="group sketch-card flex flex-col rounded-[26px] p-3 cursor-pointer transition-all duration-200 hover:-translate-y-1"
+                        className="group sketch-card flex flex-col rounded-[20px] sm:rounded-[26px] p-2 sm:p-3 cursor-pointer transition-all duration-200 hover:-translate-y-1"
                         onClick={() => setSelectedProduct(product)}
                       >
-                        <div className="aspect-[4/3] rounded-[18px] overflow-hidden bg-surface mb-3.5 border border-border-warm/60">
+                        <div className="aspect-square sm:aspect-[4/3] rounded-[14px] sm:rounded-[18px] overflow-hidden bg-surface mb-2.5 sm:mb-3.5 border border-border-warm/60">
                           <ProductImage
                             src={product.imageUrl}
                             alt={product.name}
@@ -552,16 +554,16 @@ export default function App() {
                           />
                         </div>
 
-                        <div className="flex flex-col flex-1 px-1.5 pb-1">
-                          <p className="text-xs text-muted mb-1">
+                        <div className="flex flex-col flex-1 px-1 sm:px-1.5 pb-1">
+                          <p className="text-[11px] sm:text-xs text-muted mb-1 line-clamp-1">
                             {product.category} · {product.ageRange}
-                            {product.stock <= 0 ? ' · Stok habis' : ''}
+                            {product.stock <= 0 ? ' · Habis' : ''}
                           </p>
-                          <h3 className="font-display text-[17px] font-bold text-ink group-hover:text-primary transition-colors leading-snug mb-1.5">
+                          <h3 className="font-display text-sm sm:text-[17px] font-bold text-ink group-hover:text-primary transition-colors leading-snug mb-1 sm:mb-1.5 line-clamp-2">
                             {product.name}
                           </h3>
-                          <div className="mt-auto flex items-center justify-between gap-2 pt-1">
-                            <span className="text-[15px] font-bold text-ink tabular-nums">
+                          <div className="mt-auto flex flex-col items-start sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-2 pt-1">
+                            <span className="text-sm sm:text-[15px] font-bold text-ink tabular-nums">
                               {formatRupiah(product.price)}
                             </span>
                             <button
@@ -570,7 +572,7 @@ export default function App() {
                                 e.stopPropagation();
                                 setSelectedProduct(product);
                               }}
-                              className="text-xs font-semibold text-primary hover:text-primary-hover whitespace-nowrap cursor-pointer"
+                              className="text-[11px] sm:text-xs font-semibold text-primary hover:text-primary-hover whitespace-nowrap cursor-pointer"
                             >
                               Pilih Varian
                             </button>
@@ -583,10 +585,10 @@ export default function App() {
               </section>
 
               {/* Soft Value / Craftsmanship Section */}
-              <section className="max-w-6xl mx-auto px-5 md:px-8 pt-6 pb-8">
-                <div className="sketch-paper rounded-[32px] p-8 md:p-12">
-                  <div className="max-w-xl mb-8">
-                    <h2 className="font-display text-2xl md:text-3xl font-bold text-ink mb-2">
+              <section className="max-w-6xl mx-auto px-4 md:px-8 pt-4 sm:pt-6 pb-6 sm:pb-8">
+                <div className="sketch-paper rounded-[24px] sm:rounded-[32px] p-5 sm:p-8 md:p-12">
+                  <div className="max-w-xl mb-6 sm:mb-8">
+                    <h2 className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-ink mb-2">
                       Disortir satu per satu, bersih & siap pakai
                     </h2>
                     <p className="text-sm text-muted leading-relaxed">
@@ -595,7 +597,7 @@ export default function App() {
                     </p>
                   </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-7 pt-6 border-t border-border-warm">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-7 pt-5 sm:pt-6 border-t border-border-warm">
                     <div>
                       <div className="w-10 h-10 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mb-3.5">
                         <Heart className="w-5 h-5" strokeWidth={1.8} />
@@ -636,15 +638,21 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="mt-8 pt-6 border-t border-border-warm flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted">
+                  <div className="mt-6 sm:mt-8 pt-5 sm:pt-6 border-t border-border-warm flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2.5 text-xs text-muted">
                     <span className="inline-flex items-center gap-1.5">
-                      <Truck className="w-4 h-4 text-ink/70" />
+                      <Truck className="w-4 h-4 text-ink/70 shrink-0" />
                       Pengiriman ke seluruh Indonesia
                     </span>
-                    <span aria-hidden="true">·</span>
-                    <span>Stok terbatas, siapa cepat dia dapat</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Dikemas rapi & higienis</span>
+                    <span className="hidden sm:inline" aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <Clock className="w-4 h-4 text-ink/70 shrink-0" />
+                      Stok terbatas, siapa cepat dia dapat
+                    </span>
+                    <span className="hidden sm:inline" aria-hidden="true">·</span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <PackageCheck className="w-4 h-4 text-ink/70 shrink-0" />
+                      Dikemas rapi & higienis
+                    </span>
                   </div>
                 </div>
               </section>
@@ -679,10 +687,10 @@ export default function App() {
           <div
             role="status"
             aria-live="polite"
-            className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-2.5 px-4 py-3 rounded-full bg-ink text-white text-xs sm:text-sm font-medium shadow-xl max-w-[92vw]"
+            className="fixed bottom-4 sm:bottom-5 left-1/2 -translate-x-1/2 z-50 inline-flex items-center gap-2.5 px-4 py-2.5 sm:py-3 rounded-2xl sm:rounded-full bg-ink text-white text-xs sm:text-sm font-medium shadow-xl max-w-[92vw]"
           >
             <CheckCircle2 className="w-4 h-4 text-butter-accent shrink-0" />
-            <span className="truncate">{toast}</span>
+            <span className="leading-snug">{toast}</span>
             <button
               type="button"
               onClick={() => setToast(null)}

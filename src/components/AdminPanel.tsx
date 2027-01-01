@@ -332,13 +332,13 @@ export function AdminPanel({
   const lowStockCount = products.filter((p) => p.stock <= 5).length;
 
   return (
-    <section className="max-w-6xl mx-auto px-5 md:px-8 py-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+    <section className="max-w-6xl mx-auto px-4 md:px-8 py-6 md:py-10">
+      <div className="flex flex-nowrap items-center justify-between gap-2 mb-6 sm:mb-8">
         <div>
           <button
             type="button"
             onClick={onBackToStore}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink mb-2 transition-colors cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             <span>Kembali ke Etalase</span>
@@ -372,7 +372,7 @@ export function AdminPanel({
         </div>
       ) : !user ? (
         /* Signed Out View */
-        <div className="max-w-md mx-auto sketch-paper rounded-3xl p-7 sm:p-9">
+        <div className="max-w-md mx-auto sketch-paper rounded-[24px] sm:rounded-3xl p-6 sm:p-9">
           <div className="text-center mb-6">
             <div className="w-14 h-14 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mx-auto mb-4">
               <LogIn className="w-6 h-6" />
@@ -522,7 +522,7 @@ export function AdminPanel({
         </div>
       ) : !user.emailVerified && !isAdmin && !isUsernameAuthEmail(user.email) ? (
         /* Signed In with unverified real email, Waiting for Email Verification */
-        <div className="max-w-lg mx-auto sketch-paper rounded-3xl p-8 sm:p-10 text-center">
+        <div className="max-w-lg mx-auto sketch-paper rounded-[24px] sm:rounded-3xl p-6 sm:p-10 text-center">
           <div className="w-14 h-14 rounded-2xl bg-butter-soft text-butter-accent flex items-center justify-center mx-auto mb-4">
             <MailCheck className="w-6 h-6" />
           </div>
@@ -566,7 +566,7 @@ export function AdminPanel({
         </div>
       ) : !isAdmin ? (
         /* Non-Admin Signed-In Notice */
-        <div className="max-w-lg mx-auto sketch-paper rounded-3xl p-8 sm:p-10 text-center">
+        <div className="max-w-lg mx-auto sketch-paper rounded-[24px] sm:rounded-3xl p-6 sm:p-10 text-center">
           <div className="w-14 h-14 rounded-2xl bg-butter-soft text-butter-accent flex items-center justify-center mx-auto mb-4">
             <ShieldAlert className="w-6 h-6" />
           </div>
@@ -596,51 +596,107 @@ export function AdminPanel({
         </div>
       ) : (
         /* Verified Admin Workspace */
-        <div className="flex flex-col gap-8">
+        <div className="flex flex-col gap-6 sm:gap-8">
           {/* Summary Row */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            <div className="sketch-card rounded-2xl p-5">
-              <p className="text-xs text-muted mb-1">Total Produk</p>
-              <p className="font-display text-3xl font-bold text-ink tabular-nums">
+          <div className="grid grid-cols-3 gap-2.5 sm:gap-4">
+            <div className="sketch-card rounded-2xl p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs text-muted leading-tight mb-1">Total Produk</p>
+              <p className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums">
                 {products.length}
               </p>
             </div>
-            <div className="sketch-card rounded-2xl p-5">
-              <p className="text-xs text-muted mb-1">Total Unit Stok</p>
-              <p className="font-display text-3xl font-bold text-ink tabular-nums">
+            <div className="sketch-card rounded-2xl p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs text-muted leading-tight mb-1">Total Unit Stok</p>
+              <p className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums">
                 {totalStock}
               </p>
             </div>
-            <div className="sketch-card rounded-2xl p-5">
-              <p className="text-xs text-muted mb-1">Stok Menipis (≤ 5)</p>
-              <p className="font-display text-3xl font-bold text-ink tabular-nums">
+            <div className="sketch-card rounded-2xl p-3 sm:p-5">
+              <p className="text-[11px] sm:text-xs text-muted leading-tight mb-1">Stok Menipis (≤ 5)</p>
+              <p className="font-display text-2xl sm:text-3xl font-bold text-ink tabular-nums">
                 {lowStockCount}
               </p>
             </div>
           </div>
 
           {/* Product Management Header */}
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <h2 className="font-display text-2xl font-bold text-ink">Daftar Produk</h2>
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="font-display text-xl sm:text-2xl font-bold text-ink">Daftar Produk</h2>
             <button
               type="button"
               onClick={openCreateForm}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[42px]"
+              className="inline-flex items-center gap-2 px-4 sm:px-5 py-2.5 rounded-full bg-primary text-white text-xs sm:text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[40px] sm:min-h-[42px]"
             >
               <Plus className="w-4 h-4" />
               <span>Tambah Produk</span>
             </button>
           </div>
 
-          {/* Product Table */}
-          <div className="sketch-paper rounded-3xl overflow-hidden">
+          {/* Product Table & Mobile Cards */}
+          <div className="sketch-paper rounded-[24px] sm:rounded-3xl overflow-hidden">
             {products.length === 0 ? (
-              <div className="p-10 text-center text-sm text-muted">
+              <div className="p-8 sm:p-10 text-center text-sm text-muted">
                 Belum ada produk. Klik tombol <strong>Tambah Produk</strong> untuk mulai
                 menambahkan koleksi.
               </div>
             ) : (
-              <div className="overflow-x-auto">
+              <>
+                {/* Mobile Card List */}
+                <div className="md:hidden divide-y divide-border-warm">
+                  {products.map((product) => (
+                    <div key={product.id} className="p-3.5 sm:p-4 flex gap-3">
+                      <div className="w-16 h-16 rounded-xl overflow-hidden bg-surface shrink-0 border border-border-warm/60">
+                        <ProductImage src={product.imageUrl} alt={product.name} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-semibold text-ink leading-snug line-clamp-2">
+                          {product.name}
+                        </p>
+                        <p className="text-[11px] text-muted mt-0.5 line-clamp-1">
+                          {product.category} · {product.ageRange}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 mt-2">
+                          <div className="flex items-center gap-2 text-xs">
+                            <span className="font-bold text-ink tabular-nums">
+                              {formatRupiah(product.price)}
+                            </span>
+                            <span className="text-muted">·</span>
+                            <span
+                              className={`tabular-nums ${
+                                product.stock <= 5
+                                  ? 'font-semibold text-primary'
+                                  : 'text-muted'
+                              }`}
+                            >
+                              Stok {product.stock}
+                            </span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 mt-2.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditForm(product)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-border-warm bg-background text-xs font-semibold text-ink hover:bg-surface transition-colors cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                            <span>Ubah</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(product)}
+                            className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-full border border-primary/25 text-xs font-semibold text-primary hover:bg-primary-soft transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Hapus</span>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Desktop Table */}
+                <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-sm min-w-[680px]">
                   <thead className="bg-surface text-xs text-muted border-b border-border-warm">
                     <tr>
@@ -710,12 +766,13 @@ export function AdminPanel({
                     ))}
                   </tbody>
                 </table>
-              </div>
+                </div>
+              </>
             )}
           </div>
 
           {/* Store Settings Form */}
-          <div className="sketch-paper rounded-3xl p-6 sm:p-8">
+          <div className="sketch-paper rounded-[24px] sm:rounded-3xl p-5 sm:p-6 md:p-8">
             <h2 className="font-display text-xl font-bold text-ink mb-1">
               Pengaturan Toko & WhatsApp
             </h2>
@@ -799,8 +856,8 @@ export function AdminPanel({
 
           {/* Owner-only Admin Account Management */}
           {isOwner && (
-            <div className="sketch-paper rounded-3xl p-6 md:p-8">
-              <h2 className="font-display text-2xl font-bold text-ink mb-1">
+            <div className="sketch-paper rounded-[24px] sm:rounded-3xl p-5 sm:p-6 md:p-8">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink mb-1">
                 Kelola Akun Admin
               </h2>
               <p className="text-sm text-muted mb-6">
@@ -925,7 +982,7 @@ export function AdminPanel({
                     {adminAccounts.map((acc) => (
                       <div
                         key={acc.id}
-                        className="flex items-center justify-between gap-4 px-4 py-3"
+                        className="flex items-center justify-between gap-3 px-3.5 sm:px-4 py-3"
                       >
                         <div className="min-w-0">
                           <p className="text-sm font-semibold text-ink truncate">
@@ -1021,18 +1078,18 @@ export function AdminPanel({
       {/* Create / Edit Product Modal */}
       {formOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-[2px]"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-ink/45 backdrop-blur-[2px]"
           onClick={() => setFormOpen(false)}
           role="dialog"
           aria-modal="true"
           aria-label={editingProduct ? 'Ubah produk' : 'Tambah produk baru'}
         >
           <div
-            className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-background border border-border-warm rounded-[28px] p-6 sm:p-8 shadow-2xl animate-modal-in"
+            className="w-full max-w-2xl max-h-[92dvh] overflow-y-auto bg-background border border-border-warm rounded-t-[28px] sm:rounded-[28px] p-5 sm:p-8 shadow-2xl animate-modal-in"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="flex items-center justify-between gap-4 mb-6">
-              <h2 className="font-display text-2xl font-bold text-ink">
+            <div className="flex items-center justify-between gap-4 mb-5 sm:mb-6">
+              <h2 className="font-display text-xl sm:text-2xl font-bold text-ink">
                 {editingProduct ? 'Ubah Produk' : 'Tambah Produk Baru'}
               </h2>
               <button

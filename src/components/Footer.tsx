@@ -20,9 +20,9 @@ export function Footer({ store, onNavigateStore }: FooterProps) {
       : trimmedTagline;
 
   return (
-    <footer className="border-t border-border-warm/80 bg-background/84 backdrop-blur-md mt-16">
-      <div className="max-w-6xl mx-auto px-5 md:px-8 py-12">
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+    <footer className="border-t border-border-warm/80 bg-background/84 backdrop-blur-md mt-10 sm:mt-16">
+      <div className="max-w-6xl mx-auto px-4 md:px-8 py-8 sm:py-12">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 items-start">
           <div>
             <p className="font-display text-lg font-bold text-ink mb-2">{store.storeName}</p>
             <p className="text-sm text-muted leading-relaxed max-w-xs">{displayTagline}</p>
@@ -68,7 +68,7 @@ export function Footer({ store, onNavigateStore }: FooterProps) {
           </div>
         </div>
 
-        <div className="mt-10 pt-6 border-t border-border-warm flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-muted">
+        <div className="mt-8 sm:mt-10 pt-5 sm:pt-6 border-t border-border-warm flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-muted text-center sm:text-left">
           <p>© {new Date().getFullYear()} {store.storeName}. Hak cipta dilindungi.</p>
           <p>Fashion anak perempuan & laki-laki</p>
         </div>

@@ -55,27 +55,27 @@ export function HeroSection({
   };
 
   return (
-    <section className="max-w-6xl mx-auto px-5 md:px-8 pt-6 pb-8 md:pt-10 md:pb-12">
-      <div className="sketch-paper rounded-[34px] p-6 sm:p-8 lg:p-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+    <section className="max-w-6xl mx-auto px-4 md:px-8 pt-4 pb-6 md:pt-10 md:pb-12">
+      <div className="sketch-paper rounded-[26px] sm:rounded-[34px] p-5 sm:p-8 lg:p-10">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-stretch">
           {/* Left column: editorial copy & single focal CTA */}
           <div className="lg:col-span-5 flex flex-col justify-center animate-soft-fade">
             <h1
-              className="font-display font-bold text-ink leading-[1.08] tracking-tight mb-5"
-              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)', textWrap: 'balance' }}
+              className="font-display font-bold text-ink leading-[1.08] tracking-tight mb-4 sm:mb-5"
+              style={{ fontSize: 'clamp(1.9rem, 4.2vw, 3.5rem)', textWrap: 'balance' }}
             >
               Baju anak import & thrift unik untuk si kecil
             </h1>
-            <p className="text-[15px] md:text-base text-muted leading-relaxed max-w-[44ch] mb-8">
+            <p className="text-sm sm:text-[15px] md:text-base text-muted leading-relaxed max-w-[44ch] mb-6 sm:mb-8">
               {tagline} Pilihan model luar negeri dan preloved terawat yang sudah
               disortir bersih satu per satu — stok terbatas, siapa cepat dia dapat.
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 mb-8">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-3 mb-6 sm:mb-8">
               <button
                 type="button"
                 onClick={() => onExploreCatalog('Semua')}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
+                className="inline-flex items-center gap-2 px-5 sm:px-6 py-2.5 sm:py-3 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
               >
                 <span>Lihat Koleksi</span>
                 <ArrowDown className="w-4 h-4" />
@@ -96,7 +96,7 @@ export function HeroSection({
               </button>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted pt-5 border-t border-border-warm">
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted pt-4 sm:pt-5 border-t border-border-warm">
               <span>Import & thrift pilihan</span>
               <span aria-hidden="true">·</span>
               <span>Bersih & siap pakai</span>
@@ -108,7 +108,7 @@ export function HeroSection({
           {/* Right column: automatic product showcase slider with static fallback */}
           <div className="lg:col-span-7 animate-soft-fade">
             <div
-              className="relative h-full min-h-[280px] sm:min-h-[360px] lg:min-h-[420px] rounded-[28px] overflow-hidden bg-surface group"
+              className="relative aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[420px] rounded-[22px] sm:rounded-[28px] overflow-hidden bg-surface group"
               onMouseEnter={() => setIsPaused(true)}
               onMouseLeave={() => setIsPaused(false)}
               onFocusCapture={() => setIsPaused(true)}
@@ -150,22 +150,22 @@ export function HeroSection({
 
                   {/* Active product caption overlay */}
                   {activeSlide && (
-                    <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-6 flex items-end justify-between gap-4 pointer-events-none">
-                      <div className="min-w-0 text-white">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85 mb-1">
+                    <div className="absolute inset-x-0 bottom-0 z-20 p-4 sm:p-6 flex flex-col items-start gap-2.5 sm:flex-row sm:items-end sm:justify-between sm:gap-4 pointer-events-none">
+                      <div className="w-full min-w-0 text-white">
+                        <p className="text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85 mb-0.5 sm:mb-1">
                           {activeSlide.isFeatured ? 'Pilihan Favorit' : 'Produk Terbaru'} ·{' '}
                           {activeSlide.category}
                         </p>
-                        <p className="font-display text-lg sm:text-xl font-bold leading-tight truncate">
+                        <p className="font-display text-base sm:text-xl font-bold leading-tight truncate">
                           {activeSlide.name}
                         </p>
-                        <p className="text-sm font-semibold text-white/95 mt-0.5 tabular-nums">
+                        <p className="text-xs sm:text-sm font-semibold text-white/95 mt-0.5 tabular-nums">
                           {formatRupiah(activeSlide.price)}
                         </p>
                       </div>
 
                       {slides.length > 1 && (
-                        <div className="flex items-center gap-1.5 shrink-0 pb-1 pointer-events-auto">
+                        <div className="flex items-center gap-1.5 shrink-0 sm:pb-1 pointer-events-auto">
                           {slides.map((product, index) => {
                             const isActive = index === safeIndex;
                             return (
