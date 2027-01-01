@@ -34,7 +34,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isOwnerEmail()
-        || (isVerifiedEmail() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+        || (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
     // Validation Blueprint: Product (synced verbatim with firebase-blueprint.json)
@@ -86,6 +86,12 @@ service cloud.firestore {
     // Validation Blueprint: AdminUser
     function isValidAdminUser(data) {
       return data.email is string && data.email.size() >= 3 && data.email.size() <= 120
+        && (!('username' in data) || (
+          data.username is string
+          && data.username.size() >= 3
+          && data.username.size() <= 32
+          && data.username.matches('^[a-z0-9._\\-]+$')
+        ))
         && data.role is string && data.role == 'admin'
         && data.addedBy is string && data.addedBy.size() >= 1 && data.addedBy.size() <= 128
         && data.addedAt is timestamp;
@@ -166,15 +172,15 @@ service cloud.firestore {
     }
 
     // Collection: /admins/{adminId}
-    // Role registry restricted strictly to owner/admins (no self-assignment).
+    // Role registry restricted strictly to verified owner for writes/list (no self-assignment).
     match /admins/{adminId} {
       allow get: if isSignedIn() && isValidId(adminId) && (request.auth.uid == adminId || isAdmin());
-      allow list: if isAdmin();
+      allow list: if isOwnerEmail() && request.query.limit <= 50;
 
       allow create: if isSignedIn()
         && isValidId(adminId)
         && incoming().keys().hasAll(['email', 'role', 'addedBy', 'addedAt'])
-        && incoming().keys().hasOnly(['email', 'role', 'addedBy', 'addedAt'])
+        && incoming().keys().hasOnly(['email', 'username', 'role', 'addedBy', 'addedAt'])
         && isValidAdminUser(incoming())
         && incoming().addedBy == request.auth.uid
         && incoming().addedAt == request.time

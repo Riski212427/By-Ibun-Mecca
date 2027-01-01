@@ -87,3 +87,12 @@ export interface OrderSummary {
   itemCount: number;
   customerName: string;
 }
+
+export interface AdminAccount {
+  id: string;
+  email: string;
+  username?: string;
+  role: 'admin';
+  addedBy: string;
+  addedAtMs: number;
+}

@@ -1,76 +1,219 @@
-import { ArrowDown } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { ArrowDown, ChevronLeft, ChevronRight } from 'lucide-react';
 import { HERO_IMAGE_PATH } from '../data/sampleProducts';
-import { ProductCategory } from '../types';
+import { formatRupiah } from '../lib/validation';
+import { Product, ProductCategory } from '../types';
 
 interface HeroSectionProps {
   tagline: string;
+  products: Product[];
   onExploreCatalog: (category?: ProductCategory | 'Semua') => void;
+  onSelectProduct: (product: Product) => void;
 }
 
-export function HeroSection({ tagline, onExploreCatalog }: HeroSectionProps) {
+const AUTO_SLIDE_MS = 4500;
+const MAX_HERO_SLIDES = 5;
+
+export function HeroSection({
+  tagline,
+  products,
+  onExploreCatalog,
+  onSelectProduct,
+}: HeroSectionProps) {
+  const slides = useMemo(() => {
+    const withPhotos = products.filter((p) => p.imageUrl && p.imageUrl.trim().length > 0);
+    return [...withPhotos]
+      .sort((a, b) => {
+        if (a.isFeatured !== b.isFeatured) return a.isFeatured ? -1 : 1;
+        return b.createdAtMs - a.createdAtMs;
+      })
+      .slice(0, MAX_HERO_SLIDES);
+  }, [products]);
+
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [isPaused, setIsPaused] = useState(false);
+
+  const safeIndex = slides.length > 0 ? activeIndex % slides.length : 0;
+  const activeSlide = slides[safeIndex] ?? null;
+
+  useEffect(() => {
+    if (slides.length < 2 || isPaused) return;
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % slides.length);
+    }, AUTO_SLIDE_MS);
+    return () => window.clearInterval(timer);
+  }, [slides.length, isPaused]);
+
+  const handlePrev = () => {
+    if (slides.length < 2) return;
+    setActiveIndex((prev) => (prev - 1 + slides.length) % slides.length);
+  };
+
+  const handleNext = () => {
+    if (slides.length < 2) return;
+    setActiveIndex((prev) => (prev + 1) % slides.length);
+  };
+
   return (
     <section className="max-w-6xl mx-auto px-5 md:px-8 pt-6 pb-8 md:pt-10 md:pb-12">
       <div className="sketch-paper rounded-[34px] p-6 sm:p-8 lg:p-10">
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
-        {/* Left column: editorial copy & single focal CTA */}
-        <div className="lg:col-span-5 flex flex-col justify-center animate-soft-fade">
-          <h1
-            className="font-display font-bold text-ink leading-[1.08] tracking-tight mb-5"
-            style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)', textWrap: 'balance' }}
-          >
-            Baju lucu & nyaman untuk si kecil setiap hari
-          </h1>
-          <p className="text-[15px] md:text-base text-muted leading-relaxed max-w-[44ch] mb-8">
-            {tagline} Pilihan gaun manis untuk anak perempuan dan setelan santai
-            untuk anak laki-laki dari bahan katun lembut yang sejuk dipakai bermain.
-          </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
+          {/* Left column: editorial copy & single focal CTA */}
+          <div className="lg:col-span-5 flex flex-col justify-center animate-soft-fade">
+            <h1
+              className="font-display font-bold text-ink leading-[1.08] tracking-tight mb-5"
+              style={{ fontSize: 'clamp(2.25rem, 4.2vw, 3.5rem)', textWrap: 'balance' }}
+            >
+              Baju lucu & nyaman untuk si kecil setiap hari
+            </h1>
+            <p className="text-[15px] md:text-base text-muted leading-relaxed max-w-[44ch] mb-8">
+              {tagline} Pilihan gaun manis untuk anak perempuan dan setelan santai
+              untuk anak laki-laki dari bahan katun lembut yang sejuk dipakai bermain.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-4 mb-8">
-            <button
-              type="button"
-              onClick={() => onExploreCatalog('Semua')}
-              className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
-            >
-              <span>Lihat Koleksi</span>
-              <ArrowDown className="w-4 h-4" />
-            </button>
-            <button
-              type="button"
-              onClick={() => onExploreCatalog('Perempuan')}
-              className="text-sm font-semibold text-ink hover:text-primary border-b border-ink/25 hover:border-primary pb-0.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Perempuan
-            </button>
-            <button
-              type="button"
-              onClick={() => onExploreCatalog('Laki-Laki')}
-              className="text-sm font-semibold text-ink hover:text-sky-accent border-b border-ink/25 hover:border-sky-accent pb-0.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Laki-Laki
-            </button>
+            <div className="flex flex-wrap items-center gap-4 mb-8">
+              <button
+                type="button"
+                onClick={() => onExploreCatalog('Semua')}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors whitespace-nowrap shrink-0 cursor-pointer min-h-[44px]"
+              >
+                <span>Lihat Koleksi</span>
+                <ArrowDown className="w-4 h-4" />
+              </button>
+              <button
+                type="button"
+                onClick={() => onExploreCatalog('Perempuan')}
+                className="text-sm font-semibold text-ink hover:text-primary border-b border-ink/25 hover:border-primary pb-0.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Perempuan
+              </button>
+              <button
+                type="button"
+                onClick={() => onExploreCatalog('Laki-Laki')}
+                className="text-sm font-semibold text-ink hover:text-sky-accent border-b border-ink/25 hover:border-sky-accent pb-0.5 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Laki-Laki
+              </button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted pt-5 border-t border-border-warm">
+              <span>Katun & linen lembut</span>
+              <span aria-hidden="true">·</span>
+              <span>Pesan langsung via WhatsApp</span>
+              <span aria-hidden="true">·</span>
+              <span>Siap kirim seluruh Indonesia</span>
+            </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-muted pt-5 border-t border-border-warm">
-            <span>Katun & linen lembut</span>
-            <span aria-hidden="true">·</span>
-            <span>Pesan langsung via WhatsApp</span>
-            <span aria-hidden="true">·</span>
-            <span>Siap kirim seluruh Indonesia</span>
+          {/* Right column: automatic product showcase slider with static fallback */}
+          <div className="lg:col-span-7 animate-soft-fade">
+            <div
+              className="relative h-full min-h-[280px] sm:min-h-[360px] lg:min-h-[420px] rounded-[28px] overflow-hidden bg-surface group"
+              onMouseEnter={() => setIsPaused(true)}
+              onMouseLeave={() => setIsPaused(false)}
+              onFocusCapture={() => setIsPaused(true)}
+              onBlurCapture={() => setIsPaused(false)}
+            >
+              {slides.length === 0 ? (
+                <img
+                  src={HERO_IMAGE_PATH}
+                  alt="Koleksi baju anak perempuan gaun floral peach dan kemeja linen biru anak laki-laki By Ibun Mecca"
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover object-center lg:h-full"
+                />
+              ) : (
+                <>
+                  {slides.map((product, index) => {
+                    const isActive = index === safeIndex;
+                    return (
+                      <button
+                        key={product.id}
+                        type="button"
+                        onClick={() => onSelectProduct(product)}
+                        aria-hidden={!isActive}
+                        tabIndex={isActive ? 0 : -1}
+                        aria-label={`Lihat detail ${product.name}`}
+                        className={`absolute inset-0 w-full h-full text-left cursor-pointer transition-opacity duration-700 ease-in-out focus:outline-none ${
+                          isActive ? 'opacity-100 z-10' : 'opacity-0 pointer-events-none z-0'
+                        }`}
+                      >
+                        <img
+                          src={product.imageUrl}
+                          alt={product.name}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover object-center transition-transform duration-700 group-hover:scale-[1.03]"
+                        />
+                        <div className="absolute inset-x-0 bottom-0 h-2/5 bg-gradient-to-t from-ink/75 via-ink/30 to-transparent" />
+                      </button>
+                    );
+                  })}
+
+                  {/* Active product caption overlay */}
+                  {activeSlide && (
+                    <div className="absolute inset-x-0 bottom-0 z-20 p-5 sm:p-6 flex items-end justify-between gap-4 pointer-events-none">
+                      <div className="min-w-0 text-white">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-white/85 mb-1">
+                          {activeSlide.isFeatured ? 'Pilihan Favorit' : 'Produk Terbaru'} ·{' '}
+                          {activeSlide.category}
+                        </p>
+                        <p className="font-display text-lg sm:text-xl font-bold leading-tight truncate">
+                          {activeSlide.name}
+                        </p>
+                        <p className="text-sm font-semibold text-white/95 mt-0.5 tabular-nums">
+                          {formatRupiah(activeSlide.price)}
+                        </p>
+                      </div>
+
+                      {slides.length > 1 && (
+                        <div className="flex items-center gap-1.5 shrink-0 pb-1 pointer-events-auto">
+                          {slides.map((product, index) => {
+                            const isActive = index === safeIndex;
+                            return (
+                              <button
+                                key={product.id}
+                                type="button"
+                                onClick={() => setActiveIndex(index)}
+                                aria-label={`Tampilkan produk ${index + 1}: ${product.name}`}
+                                aria-current={isActive ? 'true' : undefined}
+                                className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                                  isActive
+                                    ? 'w-6 bg-white'
+                                    : 'w-2 bg-white/50 hover:bg-white/80'
+                                }`}
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {/* Subtle previous / next controls */}
+                  {slides.length > 1 && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={handlePrev}
+                        aria-label="Produk sebelumnya"
+                        className="absolute left-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-ink shadow-sm flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                      >
+                        <ChevronLeft className="w-4 h-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={handleNext}
+                        aria-label="Produk berikutnya"
+                        className="absolute right-3 top-1/2 -translate-y-1/2 z-20 w-9 h-9 rounded-full bg-white/85 hover:bg-white text-ink shadow-sm flex items-center justify-center transition-all opacity-90 sm:opacity-0 sm:group-hover:opacity-100 focus:opacity-100 cursor-pointer"
+                      >
+                        <ChevronRight className="w-4 h-4" />
+                      </button>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
           </div>
         </div>
-
-        {/* Right column: studio editorial photo matching container height */}
-        <div className="lg:col-span-7 animate-soft-fade">
-          <div className="relative h-full min-h-[260px] sm:min-h-[340px] lg:min-h-[420px] rounded-[28px] overflow-hidden bg-surface">
-            <img
-              src={HERO_IMAGE_PATH}
-              alt="Koleksi baju anak perempuan gaun floral peach dan kemeja linen biru anak laki-laki By Ibun Mecca"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-center lg:h-full"
-            />
-          </div>
-        </div>
-      </div>
       </div>
     </section>
   );

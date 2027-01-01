@@ -1,9 +1,16 @@
-import { initializeApp } from 'firebase/app';
-import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { deleteApp, initializeApp } from 'firebase/app';
+import {
+  createUserWithEmailAndPassword,
+  getAuth,
+  GoogleAuthProvider,
+  signOut,
+} from 'firebase/auth';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const OWNER_EMAIL = 'riskiromdoni24@gmail.com';
+export const USERNAME_EMAIL_DOMAIN = 'admin.byibunmecca.local';
+export const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 
 const app = initializeApp(firebaseConfig);
 const databaseId = firebaseConfig.firestoreDatabaseId?.trim();
@@ -14,6 +21,65 @@ export const db =
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export function normalizeUsername(raw: string): string {
+  return raw.trim().toLowerCase();
+}
+
+export function isValidUsername(raw: string): boolean {
+  return USERNAME_PATTERN.test(normalizeUsername(raw));
+}
+
+export function isUsernameAuthEmail(email: string | null | undefined): boolean {
+  if (!email) return false;
+  return email.trim().toLowerCase().endsWith(`@${USERNAME_EMAIL_DOMAIN}`);
+}
+
+export function loginIdentifierToEmail(identifier: string): string {
+  const cleaned = identifier.trim().toLowerCase();
+  if (!cleaned) return '';
+  if (cleaned.includes('@')) return cleaned;
+  return `${cleaned}@${USERNAME_EMAIL_DOMAIN}`;
+}
+
+export function displayAdminIdentity(
+  email: string | null | undefined,
+  username?: string,
+): string {
+  if (username && username.trim()) return username.trim();
+  if (!email) return 'Admin';
+  if (isUsernameAuthEmail(email)) {
+    return email.slice(0, email.indexOf('@'));
+  }
+  return email;
+}
+
+/**
+ * Creates a Firebase Auth user on a short-lived secondary app instance so the
+ * currently logged-in owner session in `auth` is never interrupted.
+ */
+export async function createSecondaryAuthUser(
+  email: string,
+  password: string,
+): Promise<string> {
+  const secondaryApp = initializeApp(firebaseConfig, `admin-creator-${Date.now()}`);
+  const secondaryAuth = getAuth(secondaryApp);
+  try {
+    const credential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+    return credential.user.uid;
+  } finally {
+    try {
+      await signOut(secondaryAuth);
+    } catch {
+      // Ignore cleanup sign-out errors
+    }
+    try {
+      await deleteApp(secondaryApp);
+    } catch {
+      // Ignore cleanup deleteApp errors
+    }
+  }
+}
 
 export enum OperationType {
   CREATE = 'create',

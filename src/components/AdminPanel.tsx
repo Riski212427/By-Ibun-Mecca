@@ -2,17 +2,26 @@ import { ChangeEvent, DragEvent, FormEvent, useEffect, useRef, useState } from '
 import { User } from 'firebase/auth';
 import {
   ArrowLeft,
+  Eye,
+  EyeOff,
   ImagePlus,
   LogIn,
   LogOut,
+  MailCheck,
   Pencil,
   Plus,
+  RefreshCw,
   Save,
   ShieldAlert,
   Trash2,
   Upload,
+  UserPlus,
   X,
 } from 'lucide-react';
+import {
+  displayAdminIdentity,
+  isUsernameAuthEmail,
+} from '../lib/firebase';
 import { compressImageFile } from '../lib/imageUpload';
 import {
   formatRupiah,
@@ -22,12 +31,16 @@ import {
   validateStoreSettings,
 } from '../lib/validation';
 import {
+  createAdminAccount,
   createProduct,
+  deleteAdminAccount,
   deleteProduct,
+  fetchAdminAccounts,
   saveStoreSettings,
   updateProduct,
 } from '../services/storeService';
 import {
+  AdminAccount,
   PRODUCT_CATEGORIES,
   Product,
   ProductCategory,
@@ -40,10 +53,15 @@ interface AdminPanelProps {
   user: User | null;
   authReady: boolean;
   isAdmin: boolean;
+  isOwner: boolean;
   adminChecking: boolean;
   products: Product[];
   store: StoreSettings;
   onLogin: () => Promise<void>;
+  onEmailLogin: (email: string, password: string) => Promise<string | null>;
+  onPasswordReset: (email: string) => Promise<string | null>;
+  onResendVerification: () => Promise<void>;
+  onRefreshAuth: () => Promise<void>;
   onLogout: () => Promise<void>;
   onBackToStore: () => void;
   onRefreshData: () => Promise<void>;
@@ -87,10 +105,15 @@ export function AdminPanel({
   user,
   authReady,
   isAdmin,
+  isOwner,
   adminChecking,
   products,
   store,
   onLogin,
+  onEmailLogin,
+  onPasswordReset,
+  onResendVerification,
+  onRefreshAuth,
   onLogout,
   onBackToStore,
   onRefreshData,
@@ -116,9 +139,49 @@ export function AdminPanel({
   const [settingsSaving, setSettingsSaving] = useState(false);
   const [settingsError, setSettingsError] = useState('');
 
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [authError, setAuthError] = useState('');
+  const [authNotice, setAuthNotice] = useState('');
+  const [resendingVerification, setResendingVerification] = useState(false);
+
+  const [adminAccounts, setAdminAccounts] = useState<AdminAccount[]>([]);
+  const [loadingAdmins, setLoadingAdmins] = useState(false);
+  const [newAdminUsername, setNewAdminUsername] = useState('');
+  const [newAdminPassword, setNewAdminPassword] = useState('');
+  const [showNewAdminPassword, setShowNewAdminPassword] = useState(false);
+  const [creatingAdmin, setCreatingAdmin] = useState(false);
+  const [adminFormError, setAdminFormError] = useState('');
+  const [deleteAdminTarget, setDeleteAdminTarget] = useState<AdminAccount | null>(null);
+  const [deletingAdmin, setDeletingAdmin] = useState(false);
+
   useEffect(() => {
     setSettingsForm(store);
   }, [store]);
+
+  useEffect(() => {
+    if (!isOwner || !user) {
+      setAdminAccounts([]);
+      return;
+    }
+    let cancelled = false;
+    setLoadingAdmins(true);
+    fetchAdminAccounts()
+      .then((list) => {
+        if (!cancelled) setAdminAccounts(list);
+      })
+      .catch(() => {
+        if (!cancelled) setAdminFormError('Daftar akun admin belum dapat dimuat.');
+      })
+      .finally(() => {
+        if (!cancelled) setLoadingAdmins(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOwner, user]);
 
   const openCreateForm = () => {
     setEditingProduct(null);
@@ -278,8 +341,10 @@ export function AdminPanel({
         {user && (
           <div className="flex items-center gap-4">
             <div className="text-right hidden sm:block">
-              <p className="text-xs font-semibold text-ink">{user.displayName || 'Admin'}</p>
-              <p className="text-xs text-muted">{user.email}</p>
+              <p className="text-xs font-semibold text-ink">
+                {user.displayName || displayAdminIdentity(user.email)}
+              </p>
+              <p className="text-xs text-muted">{displayAdminIdentity(user.email)}</p>
             </div>
             <button
               type="button"
@@ -300,21 +365,197 @@ export function AdminPanel({
         </div>
       ) : !user ? (
         /* Signed Out View */
-        <div className="max-w-lg mx-auto sketch-paper rounded-3xl p-8 sm:p-10 text-center">
-          <div className="w-14 h-14 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mx-auto mb-4">
-            <LogIn className="w-6 h-6" />
+        <div className="max-w-md mx-auto sketch-paper rounded-3xl p-7 sm:p-9">
+          <div className="text-center mb-6">
+            <div className="w-14 h-14 rounded-2xl bg-primary-soft text-primary flex items-center justify-center mx-auto mb-4">
+              <LogIn className="w-6 h-6" />
+            </div>
+            <h2 className="font-display text-2xl font-bold text-ink">
+              Masuk sebagai Admin
+            </h2>
           </div>
-          <h2 className="font-display text-2xl font-bold text-ink mb-6">
-            Masuk sebagai Admin
-          </h2>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setAuthError('');
+              setAuthNotice('');
+              if (!loginEmail.trim() || !loginPassword) {
+                setAuthError('Mohon isi username/email dan kata sandi.');
+                return;
+              }
+              setAuthSubmitting(true);
+              const err = await onEmailLogin(loginEmail, loginPassword);
+              setAuthSubmitting(false);
+              if (err) {
+                setAuthError(err);
+              } else {
+                setLoginPassword('');
+              }
+            }}
+            className="space-y-4"
+          >
+            <div>
+              <label
+                htmlFor="admin-login-email"
+                className="block text-xs font-semibold text-ink mb-1.5"
+              >
+                Username atau Email
+              </label>
+              <input
+                id="admin-login-email"
+                type="text"
+                autoComplete="username"
+                autoCapitalize="none"
+                autoCorrect="off"
+                spellCheck={false}
+                value={loginEmail}
+                onChange={(e) => {
+                  setLoginEmail(e.target.value);
+                  setAuthError('');
+                  setAuthNotice('');
+                }}
+                placeholder="Contoh: ibunmecca"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-surface border border-border-warm text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-primary"
+              />
+            </div>
+
+            <div>
+              <div className="flex items-center justify-between mb-1.5">
+                <label
+                  htmlFor="admin-login-password"
+                  className="block text-xs font-semibold text-ink"
+                >
+                  Kata Sandi
+                </label>
+                <button
+                  type="button"
+                  disabled={authSubmitting}
+                  onClick={async () => {
+                    setAuthError('');
+                    setAuthNotice('');
+                    if (!loginEmail.trim()) {
+                      setAuthError('Isi alamat email dulu untuk reset kata sandi.');
+                      return;
+                    }
+                    setAuthSubmitting(true);
+                    const err = await onPasswordReset(loginEmail);
+                    setAuthSubmitting(false);
+                    if (err) {
+                      setAuthError(err);
+                    } else {
+                      setAuthNotice('Tautan reset kata sandi telah dikirim ke email Anda.');
+                    }
+                  }}
+                  className="text-xs font-medium text-primary hover:underline cursor-pointer disabled:opacity-60"
+                >
+                  Lupa kata sandi?
+                </button>
+              </div>
+              <div className="relative">
+                <input
+                  id="admin-login-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  value={loginPassword}
+                  onChange={(e) => {
+                    setLoginPassword(e.target.value);
+                    setAuthError('');
+                    setAuthNotice('');
+                  }}
+                  placeholder="Masukkan kata sandi"
+                  className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-surface border border-border-warm text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-primary"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-ink cursor-pointer"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
+            </div>
+
+            {authError && (
+              <p className="text-xs text-red-700 bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5">
+                {authError}
+              </p>
+            )}
+            {authNotice && (
+              <p className="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl px-3.5 py-2.5">
+                {authNotice}
+              </p>
+            )}
+
+            <button
+              type="submit"
+              disabled={authSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors cursor-pointer min-h-[46px] disabled:opacity-60"
+            >
+              <LogIn className="w-4 h-4" />
+              <span>{authSubmitting ? 'Memproses...' : 'Masuk'}</span>
+            </button>
+          </form>
+
+          <div className="flex items-center gap-3 my-5">
+            <span className="h-px flex-1 bg-border-warm" />
+            <span className="text-xs text-muted">atau</span>
+            <span className="h-px flex-1 bg-border-warm" />
+          </div>
+
           <button
             type="button"
+            disabled={authSubmitting}
             onClick={() => void onLogin()}
-            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors cursor-pointer min-h-[48px]"
+            className="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3 rounded-full border border-border-warm bg-background text-sm font-semibold text-ink hover:bg-surface-soft transition-colors cursor-pointer min-h-[46px] disabled:opacity-60"
           >
-            <LogIn className="w-4 h-4" />
             <span>Masuk dengan Google</span>
           </button>
+        </div>
+      ) : !user.emailVerified && !isAdmin && !isUsernameAuthEmail(user.email) ? (
+        /* Signed In with unverified real email, Waiting for Email Verification */
+        <div className="max-w-lg mx-auto sketch-paper rounded-3xl p-8 sm:p-10 text-center">
+          <div className="w-14 h-14 rounded-2xl bg-butter-soft text-butter-accent flex items-center justify-center mx-auto mb-4">
+            <MailCheck className="w-6 h-6" />
+          </div>
+          <h2 className="font-display text-2xl font-bold text-ink mb-2">
+            Verifikasi Email Dulu
+          </h2>
+          <p className="text-sm text-muted leading-relaxed mb-6">
+            Anda masuk sebagai <span className="font-semibold text-ink">{user.email}</span>.
+            Klik tautan verifikasi yang dikirim ke kotak masuk (atau folder spam) email Anda
+            sebelum membuka panel admin.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => void onRefreshAuth()}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover transition-colors cursor-pointer"
+            >
+              <RefreshCw className="w-4 h-4" />
+              <span>Sudah Verifikasi</span>
+            </button>
+            <button
+              type="button"
+              disabled={resendingVerification}
+              onClick={async () => {
+                setResendingVerification(true);
+                await onResendVerification();
+                setResendingVerification(false);
+              }}
+              className="px-5 py-2.5 rounded-full border border-border-warm bg-background text-sm font-semibold text-ink hover:bg-surface-soft transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {resendingVerification ? 'Mengirim...' : 'Kirim Ulang Email'}
+            </button>
+            <button
+              type="button"
+              onClick={() => void onLogout()}
+              className="px-5 py-2.5 rounded-full border border-border-warm bg-surface text-sm font-semibold text-muted hover:text-ink transition-colors cursor-pointer"
+            >
+              Ganti Akun
+            </button>
+          </div>
         </div>
       ) : !isAdmin ? (
         /* Non-Admin Signed-In Notice */
@@ -547,6 +788,225 @@ export function AdminPanel({
                 </button>
               </div>
             </form>
+          </div>
+
+          {/* Owner-only Admin Account Management */}
+          {isOwner && (
+            <div className="sketch-paper rounded-3xl p-6 md:p-8">
+              <h2 className="font-display text-2xl font-bold text-ink mb-1">
+                Kelola Akun Admin
+              </h2>
+              <p className="text-sm text-muted mb-6">
+                Buat akun admin baru dengan username dan kata sandi (tanpa perlu akun Google).
+              </p>
+
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setAdminFormError('');
+                  setCreatingAdmin(true);
+                  try {
+                    const created = await createAdminAccount(
+                      newAdminUsername,
+                      newAdminPassword,
+                      user.uid,
+                    );
+                    setAdminAccounts((prev) => [created, ...prev]);
+                    setNewAdminUsername('');
+                    setNewAdminPassword('');
+                    setShowNewAdminPassword(false);
+                    onNotify(`Akun admin "${created.username || created.email}" berhasil dibuat.`);
+                  } catch (error) {
+                    setAdminFormError(parseFriendlyError(error));
+                  } finally {
+                    setCreatingAdmin(false);
+                  }
+                }}
+                className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end mb-7"
+              >
+                <div className="md:col-span-5">
+                  <label
+                    htmlFor="new-admin-username"
+                    className="block text-xs font-semibold text-ink mb-1.5"
+                  >
+                    Username
+                  </label>
+                  <input
+                    id="new-admin-username"
+                    type="text"
+                    required
+                    autoCapitalize="none"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    maxLength={32}
+                    value={newAdminUsername}
+                    onChange={(e) => {
+                      setNewAdminUsername(e.target.value);
+                      setAdminFormError('');
+                    }}
+                    placeholder="Contoh: bunda atau ibunmecca"
+                    className="w-full px-3.5 py-2.5 rounded-xl bg-background border border-border-warm text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-primary"
+                  />
+                </div>
+
+                <div className="md:col-span-5">
+                  <label
+                    htmlFor="new-admin-password"
+                    className="block text-xs font-semibold text-ink mb-1.5"
+                  >
+                    Kata Sandi (min. 6 karakter)
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="new-admin-password"
+                      type={showNewAdminPassword ? 'text' : 'password'}
+                      required
+                      minLength={6}
+                      value={newAdminPassword}
+                      onChange={(e) => {
+                        setNewAdminPassword(e.target.value);
+                        setAdminFormError('');
+                      }}
+                      placeholder="Buat kata sandi"
+                      className="w-full pl-3.5 pr-11 py-2.5 rounded-xl bg-background border border-border-warm text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-primary"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowNewAdminPassword((prev) => !prev)}
+                      aria-label={showNewAdminPassword ? 'Sembunyikan sandi' : 'Lihat sandi'}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 p-1.5 text-muted hover:text-ink cursor-pointer"
+                    >
+                      {showNewAdminPassword ? (
+                        <EyeOff className="w-4 h-4" />
+                      ) : (
+                        <Eye className="w-4 h-4" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="md:col-span-2">
+                  <button
+                    type="submit"
+                    disabled={creatingAdmin}
+                    className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer min-h-[42px] whitespace-nowrap"
+                  >
+                    <UserPlus className="w-4 h-4" />
+                    <span>{creatingAdmin ? 'Menyimpan...' : 'Tambah'}</span>
+                  </button>
+                </div>
+
+                {adminFormError && (
+                  <p className="md:col-span-12 text-xs font-medium text-primary bg-primary-soft px-3.5 py-2 rounded-xl">
+                    {adminFormError}
+                  </p>
+                )}
+              </form>
+
+              <div className="border-t border-border-warm pt-5">
+                <p className="text-xs font-semibold text-muted mb-3">
+                  Daftar Admin Tambahan ({adminAccounts.length})
+                </p>
+                {loadingAdmins ? (
+                  <p className="text-sm text-muted">Memuat daftar admin...</p>
+                ) : adminAccounts.length === 0 ? (
+                  <p className="text-sm text-muted">
+                    Belum ada akun admin tambahan. Tambahkan username di atas untuk mulai memberi akses.
+                  </p>
+                ) : (
+                  <div className="divide-y divide-border-warm rounded-2xl border border-border-warm bg-background overflow-hidden">
+                    {adminAccounts.map((acc) => (
+                      <div
+                        key={acc.id}
+                        className="flex items-center justify-between gap-4 px-4 py-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-ink truncate">
+                            {displayAdminIdentity(acc.email, acc.username)}
+                          </p>
+                          <p className="text-xs text-muted">
+                            {isUsernameAuthEmail(acc.email) ? 'Akun Username' : acc.email}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setDeleteAdminTarget(acc)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold text-primary bg-primary-soft hover:bg-primary hover:text-white transition-colors cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                          <span>Hapus</span>
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Delete Admin Confirmation Modal */}
+      {deleteAdminTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-ink/45 backdrop-blur-[2px]"
+          onClick={() => !deletingAdmin && setDeleteAdminTarget(null)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Hapus akses admin"
+        >
+          <div
+            className="w-full max-w-sm sketch-paper rounded-3xl p-6"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h3 className="font-display text-xl font-bold text-ink mb-2">
+              Hapus Akses Admin?
+            </h3>
+            <p className="text-sm text-muted leading-relaxed mb-6">
+              Akun{' '}
+              <strong className="text-ink">
+                {displayAdminIdentity(deleteAdminTarget.email, deleteAdminTarget.username)}
+              </strong>{' '}
+              tidak akan bisa lagi mengelola produk atau pengaturan toko.
+            </p>
+            <div className="flex items-center justify-end gap-2.5">
+              <button
+                type="button"
+                disabled={deletingAdmin}
+                onClick={() => setDeleteAdminTarget(null)}
+                className="px-4 py-2 rounded-full border border-border-warm bg-background text-sm font-semibold text-ink hover:bg-surface-soft transition-colors cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                disabled={deletingAdmin}
+                onClick={async () => {
+                  setDeletingAdmin(true);
+                  try {
+                    await deleteAdminAccount(deleteAdminTarget.id);
+                    setAdminAccounts((prev) =>
+                      prev.filter((a) => a.id !== deleteAdminTarget.id),
+                    );
+                    onNotify(
+                      `Akses admin "${displayAdminIdentity(
+                        deleteAdminTarget.email,
+                        deleteAdminTarget.username,
+                      )}" berhasil dihapus.`,
+                    );
+                    setDeleteAdminTarget(null);
+                  } catch (error) {
+                    setAdminFormError(parseFriendlyError(error));
+                    setDeleteAdminTarget(null);
+                  } finally {
+                    setDeletingAdmin(false);
+                  }
+                }}
+                className="px-5 py-2 rounded-full bg-primary text-white text-sm font-semibold hover:bg-primary-hover disabled:opacity-50 transition-colors cursor-pointer"
+              >
+                {deletingAdmin ? 'Menghapus...' : 'Ya, Hapus'}
+              </button>
+            </div>
           </div>
         </div>
       )}

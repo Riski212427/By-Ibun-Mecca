@@ -12,7 +12,16 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType, OWNER_EMAIL } from '../lib/firebase';
+import {
+  createSecondaryAuthUser,
+  db,
+  handleFirestoreError,
+  isValidUsername,
+  loginIdentifierToEmail,
+  normalizeUsername,
+  OperationType,
+  OWNER_EMAIL,
+} from '../lib/firebase';
 import { DEFAULT_STORE_SETTINGS } from '../data/sampleProducts';
 import {
   normalizeWhatsappNumber,
@@ -20,7 +29,7 @@ import {
   validateProductInput,
   validateStoreSettings,
 } from '../lib/validation';
-import { Product, ProductCategory, ProductFormInput, StoreSettings } from '../types';
+import { AdminAccount, Product, ProductCategory, ProductFormInput, StoreSettings } from '../types';
 
 const PRODUCTS_PATH = 'products';
 const SETTINGS_PATH = 'settings';
@@ -185,8 +194,7 @@ export async function checkIsUserAdmin(
   email: string | null | undefined,
   emailVerified: boolean,
 ): Promise<boolean> {
-  if (!emailVerified) return false;
-  if (email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
+  if (emailVerified && email && email.toLowerCase() === OWNER_EMAIL.toLowerCase()) {
     return true;
   }
   try {
@@ -194,5 +202,96 @@ export async function checkIsUserAdmin(
     return snap.exists();
   } catch {
     return false;
+  }
+}
+
+export async function fetchAdminAccounts(): Promise<AdminAccount[]> {
+  try {
+    const q = query(collection(db, ADMINS_PATH), limit(50));
+    const snapshot = await getDocs(q);
+    return snapshot.docs
+      .map((snap) => {
+        const data = snap.data() as Record<string, unknown>;
+        return {
+          id: snap.id,
+          email: typeof data.email === 'string' ? data.email : '',
+          username: typeof data.username === 'string' ? data.username : undefined,
+          role: 'admin' as const,
+          addedBy: typeof data.addedBy === 'string' ? data.addedBy : '',
+          addedAtMs: toMillis(data.addedAt),
+        };
+      })
+      .sort((a, b) => b.addedAtMs - a.addedAtMs);
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, ADMINS_PATH);
+  }
+}
+
+export async function createAdminAccount(
+  rawUsername: string,
+  password: string,
+  ownerUid: string,
+): Promise<AdminAccount> {
+  const cleanUsername = normalizeUsername(rawUsername);
+  if (!isValidUsername(cleanUsername)) {
+    throw new Error(
+      'Username harus 3–32 karakter (hanya huruf kecil, angka, titik, underscore, atau strip).',
+    );
+  }
+  if (password.length < 6) {
+    throw new Error('Kata sandi minimal 6 karakter.');
+  }
+
+  const authEmail = loginIdentifierToEmail(cleanUsername);
+  let newUid: string;
+  try {
+    newUid = await createSecondaryAuthUser(authEmail, password);
+  } catch (error) {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code: unknown }).code)
+        : '';
+    if (code === 'auth/email-already-in-use') {
+      throw new Error('Username tersebut sudah digunakan. Silakan pilih username lain.');
+    }
+    if (code === 'auth/weak-password') {
+      throw new Error('Kata sandi terlalu lemah. Gunakan minimal 6 karakter.');
+    }
+    if (code === 'auth/operation-not-allowed') {
+      throw new Error(
+        'Login Email/Password belum diaktifkan di pengaturan Firebase Authentication.',
+      );
+    }
+    throw new Error('Gagal membuat akun admin baru. Silakan coba lagi.');
+  }
+
+  const path = `${ADMINS_PATH}/${newUid}`;
+  try {
+    await setDoc(doc(db, ADMINS_PATH, newUid), {
+      email: authEmail,
+      username: cleanUsername,
+      role: 'admin',
+      addedBy: ownerUid,
+      addedAt: serverTimestamp(),
+    });
+    return {
+      id: newUid,
+      email: authEmail,
+      username: cleanUsername,
+      role: 'admin',
+      addedBy: ownerUid,
+      addedAtMs: Date.now(),
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+export async function deleteAdminAccount(adminId: string): Promise<void> {
+  const path = `${ADMINS_PATH}/${adminId}`;
+  try {
+    await deleteDoc(doc(db, ADMINS_PATH, adminId));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
   }
 }

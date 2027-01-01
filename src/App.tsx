@@ -1,5 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { onAuthStateChanged, signInWithPopup, signOut, User } from 'firebase/auth';
+import {
+  onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
+  signInWithPopup,
+  signOut,
+  User,
+} from 'firebase/auth';
 import {
   CheckCircle2,
   Heart,
@@ -18,7 +26,13 @@ import { HeroSection } from './components/HeroSection';
 import { ProductImage } from './components/ProductImage';
 import { ProductModal } from './components/ProductModal';
 import { DEFAULT_STORE_SETTINGS } from './data/sampleProducts';
-import { auth, googleProvider } from './lib/firebase';
+import {
+  auth,
+  googleProvider,
+  isUsernameAuthEmail,
+  loginIdentifierToEmail,
+  OWNER_EMAIL,
+} from './lib/firebase';
 import { formatRupiah } from './lib/validation';
 import {
   checkIsUserAdmin,
@@ -134,6 +148,29 @@ export default function App() {
     return unsubscribe;
   }, []);
 
+  const mapAuthError = (error: unknown): string => {
+    const code =
+      typeof error === 'object' && error !== null && 'code' in error
+        ? String((error as { code: unknown }).code)
+        : '';
+    switch (code) {
+      case 'auth/invalid-credential':
+      case 'auth/wrong-password':
+      case 'auth/user-not-found':
+        return 'Email atau kata sandi salah.';
+      case 'auth/invalid-email':
+        return 'Format email tidak valid.';
+      case 'auth/user-disabled':
+        return 'Akun ini sedang dinonaktifkan.';
+      case 'auth/too-many-requests':
+        return 'Terlalu banyak percobaan. Tunggu sebentar lalu coba lagi.';
+      case 'auth/network-request-failed':
+        return 'Koneksi internet bermasalah. Silakan coba lagi.';
+      default:
+        return 'Gagal memproses autentikasi. Silakan coba kembali.';
+    }
+  };
+
   const handleLogin = async () => {
     try {
       await signInWithPopup(auth, googleProvider);
@@ -141,6 +178,93 @@ export default function App() {
     } catch (error) {
       console.error('Google Sign-In failed:', error);
       notify('Login Google dibatalkan atau gagal. Silakan coba kembali.');
+    }
+  };
+
+  const handleEmailLogin = async (identifier: string, password: string): Promise<string | null> => {
+    const trimmed = identifier.trim();
+    const authEmail = loginIdentifierToEmail(trimmed);
+    const isUsernameLogin = !trimmed.includes('@');
+    try {
+      const cred = await signInWithEmailAndPassword(auth, authEmail, password);
+      if (!isUsernameLogin && !cred.user.emailVerified) {
+        notify('Berhasil masuk. Verifikasi email Anda dulu jika akun ini bukan username admin.');
+      } else {
+        notify('Berhasil masuk.');
+      }
+      return null;
+    } catch (error) {
+      console.error('Credential Sign-In failed:', error);
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code: unknown }).code)
+          : '';
+      if (
+        code === 'auth/invalid-credential' ||
+        code === 'auth/wrong-password' ||
+        code === 'auth/user-not-found' ||
+        code === 'auth/invalid-email'
+      ) {
+        return 'Username/email atau kata sandi salah.';
+      }
+      return mapAuthError(error);
+    }
+  };
+
+  const handlePasswordReset = async (identifier: string): Promise<string | null> => {
+    const trimmed = identifier.trim();
+    if (!trimmed.includes('@') || isUsernameAuthEmail(trimmed)) {
+      return 'Reset kata sandi lewat email hanya untuk akun email asli. Untuk akun username, minta pemilik toko membuat ulang akun.';
+    }
+    try {
+      await sendPasswordResetEmail(auth, trimmed);
+      notify('Tautan reset kata sandi telah dikirim ke email Anda.');
+      return null;
+    } catch (error) {
+      console.error('Password reset failed:', error);
+      return mapAuthError(error);
+    }
+  };
+
+  const handleResendVerification = async (): Promise<void> => {
+    const current = auth.currentUser;
+    if (!current) return;
+    try {
+      await sendEmailVerification(current);
+      notify('Email verifikasi baru sudah dikirim. Cek kotak masuk atau folder spam.');
+    } catch (error) {
+      console.error('Verification email failed:', error);
+      notify(mapAuthError(error));
+    }
+  };
+
+  const handleRefreshAuth = async (): Promise<void> => {
+    const current = auth.currentUser;
+    if (!current) return;
+    setAdminChecking(true);
+    try {
+      await current.reload();
+      await current.getIdToken(true);
+      const refreshed = auth.currentUser;
+      if (refreshed) {
+        setUser(refreshed);
+        const ok = await checkIsUserAdmin(
+          refreshed.uid,
+          refreshed.email,
+          refreshed.emailVerified,
+        );
+        setIsAdmin(ok);
+        if (refreshed.emailVerified && ok) {
+          notify('Email terverifikasi. Selamat datang di panel admin.');
+        } else if (!refreshed.emailVerified) {
+          notify('Email masih belum terverifikasi. Klik tautan di email Anda terlebih dahulu.');
+        }
+      }
+    } catch (error) {
+      console.error('Auth refresh failed:', error);
+      notify('Gagal memeriksa status verifikasi. Silakan coba lagi.');
+    } finally {
+      setAdminChecking(false);
     }
   };
 
@@ -266,10 +390,17 @@ export default function App() {
               user={user}
               authReady={authReady}
               isAdmin={isAdmin}
+              isOwner={Boolean(
+                user?.emailVerified && user.email?.toLowerCase() === OWNER_EMAIL.toLowerCase(),
+              )}
               adminChecking={adminChecking}
               products={products}
               store={storeSettings}
               onLogin={handleLogin}
+              onEmailLogin={handleEmailLogin}
+              onPasswordReset={handlePasswordReset}
+              onResendVerification={handleResendVerification}
+              onRefreshAuth={handleRefreshAuth}
               onLogout={handleLogout}
               onBackToStore={() => handleNavigateStore('Semua')}
               onRefreshData={loadStoreData}
@@ -279,7 +410,9 @@ export default function App() {
             <>
               <HeroSection
                 tagline={storeSettings.tagline}
+                products={products}
                 onExploreCatalog={(cat) => handleNavigateStore(cat || 'Semua')}
+                onSelectProduct={(product) => setSelectedProduct(product)}
               />
 
               {/* Catalog Section */}
