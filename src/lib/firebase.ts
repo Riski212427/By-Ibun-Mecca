@@ -5,7 +5,7 @@ import {
   GoogleAuthProvider,
   signOut,
 } from 'firebase/auth';
-import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
+import { doc, getDocFromServer, initializeFirestore } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export const OWNER_EMAIL = 'riskiromdoni24@gmail.com';
@@ -14,13 +14,34 @@ export const USERNAME_PATTERN = /^[a-z0-9._-]{3,32}$/;
 
 const app = initializeApp(firebaseConfig);
 const databaseId = firebaseConfig.firestoreDatabaseId?.trim();
-export const db =
-  databaseId && databaseId !== '(default)'
-    ? getFirestore(app, databaseId)
-    : getFirestore(app);
+export const db = initializeFirestore(
+  app,
+  { experimentalAutoDetectLongPolling: true },
+  databaseId && databaseId !== '(default)' ? databaseId : undefined,
+);
 export const auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
+
+export async function withTimeout<T>(
+  promise: Promise<T>,
+  ms: number,
+  message: string,
+): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise<T>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(message)), ms);
+      }),
+    ]);
+  } finally {
+    if (timer !== undefined) {
+      clearTimeout(timer);
+    }
+  }
+}
 
 export function normalizeUsername(raw: string): string {
   return raw.trim().toLowerCase();

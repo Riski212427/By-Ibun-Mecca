@@ -87,11 +87,18 @@ function parseFriendlyError(error: unknown): string {
   try {
     const parsed = JSON.parse(raw) as { error?: string };
     if (parsed.error) {
-      if (parsed.error.toLowerCase().includes('quota')) {
+      const lower = parsed.error.toLowerCase();
+      if (lower.includes('quota')) {
         return 'Layanan sedang sibuk. Silakan coba lagi beberapa saat nanti.';
       }
-      if (parsed.error.toLowerCase().includes('permission')) {
-        return 'Akses ditolak. Pastikan Anda masuk menggunakan akun pemilik toko.';
+      if (lower.includes('permission')) {
+        return 'Akses ditolak. Pastikan Anda masuk sebagai pemilik toko dan aturan keamanan Firestore terbaru sudah di-Publish.';
+      }
+      if (lower.includes('timeout') || lower.includes('batas waktu')) {
+        return parsed.error;
+      }
+      if (lower.includes('offline') || lower.includes('not found')) {
+        return 'Database tidak dapat dihubungi. Periksa nilai firestoreDatabaseId pada konfigurasi Firebase.';
       }
       return parsed.error;
     }

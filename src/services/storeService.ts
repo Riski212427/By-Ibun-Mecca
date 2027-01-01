@@ -21,6 +21,7 @@ import {
   normalizeUsername,
   OperationType,
   OWNER_EMAIL,
+  withTimeout,
 } from '../lib/firebase';
 import { DEFAULT_STORE_SETTINGS } from '../data/sampleProducts';
 import {
@@ -35,6 +36,9 @@ const PRODUCTS_PATH = 'products';
 const SETTINGS_PATH = 'settings';
 const STORE_DOC_ID = 'store';
 const ADMINS_PATH = 'admins';
+const WRITE_TIMEOUT_MS = 15000;
+const WRITE_TIMEOUT_MESSAGE =
+  'Koneksi ke database melebihi batas waktu (timeout). Periksa koneksi internet dan pastikan konfigurasi database (firestoreDatabaseId) serta aturan keamanan Firestore sudah sesuai.';
 
 function toMillis(val: unknown): number {
   if (val instanceof Timestamp) {
@@ -91,13 +95,17 @@ export async function createProduct(input: ProductFormInput, uid: string): Promi
 
   const ref = doc(collection(db, PRODUCTS_PATH));
   try {
-    await setDoc(ref, {
-      ...sanitized,
-      createdBy: uid,
-      updatedBy: uid,
-      createdAt: serverTimestamp(),
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      setDoc(ref, {
+        ...sanitized,
+        createdBy: uid,
+        updatedBy: uid,
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      WRITE_TIMEOUT_MESSAGE,
+    );
     return ref.id;
   } catch (error) {
     handleFirestoreError(error, OperationType.CREATE, `${PRODUCTS_PATH}/${ref.id}`);
@@ -117,11 +125,15 @@ export async function updateProduct(
 
   const ref = doc(db, PRODUCTS_PATH, productId);
   try {
-    await updateDoc(ref, {
-      ...sanitized,
-      updatedBy: uid,
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      updateDoc(ref, {
+        ...sanitized,
+        updatedBy: uid,
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      WRITE_TIMEOUT_MESSAGE,
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, `${PRODUCTS_PATH}/${productId}`);
   }
@@ -130,7 +142,7 @@ export async function updateProduct(
 export async function deleteProduct(productId: string): Promise<void> {
   const ref = doc(db, PRODUCTS_PATH, productId);
   try {
-    await deleteDoc(ref);
+    await withTimeout(deleteDoc(ref), WRITE_TIMEOUT_MS, WRITE_TIMEOUT_MESSAGE);
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, `${PRODUCTS_PATH}/${productId}`);
   }
@@ -176,13 +188,17 @@ export async function saveStoreSettings(settings: StoreSettings, uid: string): P
 
   const path = `${SETTINGS_PATH}/${STORE_DOC_ID}`;
   try {
-    await setDoc(doc(db, SETTINGS_PATH, STORE_DOC_ID), {
-      storeName: normalized.storeName,
-      whatsappNumber: normalized.whatsappNumber,
-      tagline: normalized.tagline,
-      updatedBy: uid,
-      updatedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      setDoc(doc(db, SETTINGS_PATH, STORE_DOC_ID), {
+        storeName: normalized.storeName,
+        whatsappNumber: normalized.whatsappNumber,
+        tagline: normalized.tagline,
+        updatedBy: uid,
+        updatedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      WRITE_TIMEOUT_MESSAGE,
+    );
     return { ...normalized, updatedBy: uid, updatedAtMs: Date.now() };
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, path);
@@ -245,14 +261,26 @@ export async function createAdminAccount(
   const authEmail = loginIdentifierToEmail(cleanUsername);
   let newUid: string;
   try {
-    newUid = await createSecondaryAuthUser(authEmail, password);
+    newUid = await withTimeout(
+      createSecondaryAuthUser(authEmail, password),
+      WRITE_TIMEOUT_MS,
+      'Pembuatan akun melebihi batas waktu. Periksa koneksi internet dan coba lagi.',
+    );
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message.includes('melebihi batas waktu')
+    ) {
+      throw error;
+    }
     const code =
       typeof error === 'object' && error !== null && 'code' in error
         ? String((error as { code: unknown }).code)
         : '';
     if (code === 'auth/email-already-in-use') {
-      throw new Error('Username tersebut sudah digunakan. Silakan pilih username lain.');
+      throw new Error(
+        'Username tersebut sudah terdaftar di autentikasi. Coba username lain (misalnya tambahkan angka).',
+      );
     }
     if (code === 'auth/weak-password') {
       throw new Error('Kata sandi terlalu lemah. Gunakan minimal 6 karakter.');
@@ -267,13 +295,17 @@ export async function createAdminAccount(
 
   const path = `${ADMINS_PATH}/${newUid}`;
   try {
-    await setDoc(doc(db, ADMINS_PATH, newUid), {
-      email: authEmail,
-      username: cleanUsername,
-      role: 'admin',
-      addedBy: ownerUid,
-      addedAt: serverTimestamp(),
-    });
+    await withTimeout(
+      setDoc(doc(db, ADMINS_PATH, newUid), {
+        email: authEmail,
+        username: cleanUsername,
+        role: 'admin',
+        addedBy: ownerUid,
+        addedAt: serverTimestamp(),
+      }),
+      WRITE_TIMEOUT_MS,
+      WRITE_TIMEOUT_MESSAGE,
+    );
     return {
       id: newUid,
       email: authEmail,
@@ -290,7 +322,11 @@ export async function createAdminAccount(
 export async function deleteAdminAccount(adminId: string): Promise<void> {
   const path = `${ADMINS_PATH}/${adminId}`;
   try {
-    await deleteDoc(doc(db, ADMINS_PATH, adminId));
+    await withTimeout(
+      deleteDoc(doc(db, ADMINS_PATH, adminId)),
+      WRITE_TIMEOUT_MS,
+      WRITE_TIMEOUT_MESSAGE,
+    );
   } catch (error) {
     handleFirestoreError(error, OperationType.DELETE, path);
   }
